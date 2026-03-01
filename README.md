@@ -12,8 +12,7 @@
 Restore old Youtube layout in 2021-2022 with many customizable options.
 
 [![AdashimaaTube][install-direct-badge]][install-direct]
-[![Install Count USW][install-count-usw]](https://userstyles.world/style/6944/youtube-old-layout)
-[![Install Count USO][install-count-uso]](https://userstyles.org/styles/247047/old-youtube-layout-2021-2022-adashimaatube)
+[![Install Count USO][install-count-uso]](https://userstyles.world/style/24947/fixyt)
 
 [![Star][star-badge]][star]
 [![Forks][fork-badge]][members]
