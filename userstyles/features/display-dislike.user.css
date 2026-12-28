@@ -5,7 +5,7 @@
 @namespace      https://userstyles.world/user/sapondanaisriwan
 @homepageURL    https://github.com/sapondanaisriwan/AdashimaaTube
 @supportURL     https://github.com/sapondanaisriwan/AdashimaaTube/issues
-@version        1.0.0
+@version        1.0.1
 @license        MIT
 @preprocessor   stylus
 
@@ -44,11 +44,12 @@
             }
         }
 
-        #segmented-dislike-button > ytd-toggle-button-renderer > yt-button-shape > button {
+        segmented-like-dislike-button-view-model dislike-button-view-model button {
 
-            &:not(:has(div.cbox.yt-spec-button-shape-next--button-text-content > span)) {
+            &:not(:has(div.ytSpecButtonShapeNextButtonTextContent > span)) {
                 & {
-                    margin: 0 24px;
+                    width: auto i;
+                    padding: 0 16px;
                 }
 
                 &::after {

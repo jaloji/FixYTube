@@ -5,7 +5,7 @@
 @namespace      https://userstyles.world/user/sapondanaisriwan
 @homepageURL    https://github.com/sapondanaisriwan/AdashimaaTube
 @supportURL     https://github.com/sapondanaisriwan/AdashimaaTube/issues
-@version        1.0.0
+@version        1.0.1
 @license        MIT
 @preprocessor   stylus
 
@@ -32,7 +32,7 @@
             }
 
             > div#progress::before {
-                color: var(--yt-spec-static-brand-white);
+                color: var(--yt-spec-static-brand-white, var(--yt-sys-color-baseline--static-brand-white));
                 content: "watched";
                 text-transform: uppercase;
                 font-family: "Roboto", sans-serif;
@@ -41,7 +41,7 @@
                 position: absolute;
                 top: 0;
                 left: 0;
-                background-color: var(--yt-spec-static-overlay-background-heavy);
+                background-color: var(--yt-spec-static-overlay-background-heavy, var(--yt-sys-color-baseline--overlay-background-heavy));
                 letter-spacing: var(--yt-badge-letter-spacing, 0.5px);
                 margin: 4px;
                 padding: 3px 4px;

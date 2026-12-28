@@ -5,7 +5,7 @@
 @namespace      https://userstyles.world/user/sapondanaisriwan
 @homepageURL    https://github.com/sapondanaisriwan/AdashimaaTube
 @supportURL     https://github.com/sapondanaisriwan/AdashimaaTube/issues
-@version        1.0.0
+@version        1.0.1
 @license        MIT
 @preprocessor   stylus
 ==/UserStyle== */
@@ -49,7 +49,7 @@
         bottom: 0;
         right: 0;
         margin: 4px;
-        color: var(--yt-spec-static-brand-white);
+        color: var(--yt-spec-static-brand-white, var(--yt-sys-color-baseline--static-brand-white));
         background-color: #fff;
         padding: 3px 4px;
         height: 12px;

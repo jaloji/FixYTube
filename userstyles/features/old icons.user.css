@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           Old Icon
 @namespace      github.com/openstyles/stylus
-@version        1.0.0
+@version        1.0.1
 @description    A new userstyle
 @author         Me
 @preprocessor   stylus
@@ -260,7 +260,7 @@
     changePath(key, value) {
         path[d={s("%s", replaceStr(key))}] {
             d: path(s("%s", value));
-            color: var(--yt-spec-grey-3);
+            color: var(--yt-spec-grey-3, #909090);
         }
     }
 

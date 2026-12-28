@@ -5,7 +5,7 @@
 @namespace      https://userstyles.world/user/sapondanaisriwan
 @homepageURL    https://github.com/sapondanaisriwan/AdashimaaTube
 @supportURL     https://github.com/sapondanaisriwan/AdashimaaTube/issues
-@version        1.0.0
+@version        1.0.1
 @license        MIT
 @preprocessor   stylus
 @var checkbox videoList                "  📃 Videos List" 1
@@ -30,7 +30,7 @@
                 border-radius: 8px;
                 border: 4px solid transparent;
                 background-clip: content-box;
-                background-color: var(--yt-spec-text-secondary);
+                background-color: var(--yt-spec-text-secondary, var(--yt-sys-color-baseline--text-secondary));
             }
         }
 

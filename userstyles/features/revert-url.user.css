@@ -5,7 +5,7 @@
 @namespace      https://userstyles.world/user/sapondanaisriwan
 @homepageURL    https://github.com/sapondanaisriwan/AdashimaaTube
 @supportURL     https://github.com/sapondanaisriwan/AdashimaaTube/issues
-@version        1.0.0
+@version        1.0.1
 @license        MIT
 @preprocessor   stylus
 ==/UserStyle== */
@@ -20,7 +20,7 @@
 
         .yt-core-attributed-string__link--display-type {
             font-size: 0;
-            color: var(--yt-spec-call-to-action);
+            color: var(--yt-spec-call-to-action, var(--yt-sys-color-baseline--call-to-action));
             &::before {
                 content: s('%s%s', "https://www.youtube.com", attr(href));
                 font-size: 1.4rem;

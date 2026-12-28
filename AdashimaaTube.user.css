@@ -3,9 +3,10 @@
 @author         sapondanaisriwan <sapondanaisriwan@gmail.com> (https://github.com/sapondanaisriwan)
 @description    `AdashimaaTube remake If you want to submit a bug report/fix via github issue.
 @namespace      https://userstyles.world/style/24947/fixyt
-@homepageURL    https://github.com/LordOfNightmares/FixYTube
-@supportURL     https://github.com/LordOfNightmares/FixYTube/issues
-@version        2.5.3
+@homepageURL    https://github.com/jaloji/FixYTube
+@supportURL     https://github.com/jaloji/FixYTube/issues
+@updateURL      https://github.com/jaloji/FixYTube/raw/master/AdashimaaTube.user.css
+@version        2.6.0
 @license        MIT
 @preprocessor   stylus
 
@@ -19,6 +20,8 @@
 @var checkbox playlistOverlay          "  ▶️ Old Playlist Overlay" 0
 @var checkbox oldIcons                 "  🧓 Old Icons" 1
 @var checkbox oldSearchBox             "  🔎 Old Search box" 0
+@var checkbox compactSidebar           "  📐 Old Sidebar (small thumbnails)" 1
+@var checkbox hideSideRail             "  ❌ Hide Side Rail (Oct 2026 layout)" 0
 
 @var select customMoreVideos           "⚒️ Video Appearance" ["Enabled", "Disabled"]
 @var range videoPerRow                 "  ⚙️ Videos Per Rows" [5, 1, 15, 1]
@@ -127,6 +130,26 @@
         --yt-spec-10-percent-layer: rgba(0, 0, 0, 0.1);
     }
     
+    /* YouTube renamed its color variables in 2026: keep the old names working */
+    html {
+        --yt-spec-text-primary: var(--yt-sys-color-baseline--text-primary);
+        --yt-spec-text-secondary: var(--yt-sys-color-baseline--text-secondary);
+        --yt-spec-text-primary-inverse: var(--yt-sys-color-baseline--text-primary-inverse);
+        --yt-spec-base-background: var(--yt-sys-color-baseline--base-background);
+        --yt-spec-call-to-action: var(--yt-sys-color-baseline--call-to-action);
+        --yt-spec-badge-chip-background: var(--yt-sys-color-baseline--additive-background);
+        --yt-spec-static-brand-white: var(--yt-sys-color-baseline--static-brand-white);
+        --yt-spec-static-brand-red: var(--yt-sys-color-baseline--static-brand-red);
+        --yt-spec-static-overlay-background-heavy: var(--yt-sys-color-baseline--overlay-background-heavy);
+        --yt-spec-static-overlay-text-primary: var(--yt-sys-color-baseline--overlay-text-primary);
+        --yt-spec-static-overlay-filled-hover: var(--yt-sys-color-baseline--overlay-filled-hover);
+        --yt-spec-brand-button-background: #c00;
+        --yt-spec-white-2: #f9f9f9;
+        --yt-spec-white-3: #f1f1f1;
+        --yt-spec-black-1: #282828;
+        --yt-spec-grey-3: #909090;
+    }
+
     /* Variables */
     i=!important;
     t=transparent;
@@ -146,6 +169,12 @@
         ytd-rich-grid-row,
         ytd-rich-grid-row #contents {
             display: contents;
+        }
+
+        /* YouTube removes the left margin of what it takes for the first column */
+        > ytd-rich-item-renderer:not([is-shorts-grid]) {
+            margin-left: calc(var(--ytd-rich-grid-item-margin)/2);
+            margin-right: calc(var(--ytd-rich-grid-item-margin)/2);
         }
 
         #contents > ytd-rich-item-renderer:not([is-shorts-grid]) {
@@ -1011,35 +1040,25 @@
     if (customOldLayout=="Enabled") {
 
         if (oldSearchBox) {
-            ytd-searchbox.ytd-masthead {
-                > #search-icon-legacy.ytd-searchbox,
-                > #search-form.ytd-searchbox {
-                    height: 31.6px;
-                }
+            .ytSearchboxComponentInputBox,
+            .ytSearchboxComponentSearchButton {
+                height: 32px i;
             }
 
-            #search[has-focus] #search-input {
+            .ytSearchboxComponentInputBox {
+                padding: 0 4px 0 6px i;
                 margin-left: 0 i;
             }
 
-            #container.ytd-searchbox {
-                padding-left: 4px i;
-            }
-
-            ytd-searchbox[system-icons] #search-icon-legacy.ytd-searchbox yt-icon.ytd-searchbox {
-                width: 20px;
-                height: 20px;
-                color: var(--ytd-searchbox-legacy-button-icon-color);
+            .ytSearchboxComponentSearchButton svg {
+                width: 20px i;
+                height: 20px i;
+                margin: auto;
                 opacity: 0.6;
             }
 
-            #container.ytd-searchbox > [slot=search-input] input {
-                padding: 1px 2px i;
-                margin-left: 4px;
-            }
-
             /* Hide search icon */
-            ytd-searchbox[has-focus] #search-icon.ytd-searchbox,
+            .ytSearchboxComponentInputBox > .ytIconWrapperHost,
             .sbpqs_a:before,
             div.sbqs_c::before {
                 display: none;
@@ -1101,10 +1120,10 @@
                 yt-formatted-string[has-link-only_]:not([force-default-style]) a.yt-simple-endpoint.yt-formatted-string:visited,
                 #dropdown-trigger > div#input,
                 .metadata-stats.ytd-playlist-byline-renderer,
-                .yt-spec-button-shape-next--overlay.yt-spec-button-shape-next--tonal,
+                .ytSpecButtonShapeNextOverlay.ytSpecButtonShapeNextTonal,
 
                 /* Edit title */
-                .yt-spec-button-shape-next--overlay.yt-spec-button-shape-next--text {
+                .ytSpecButtonShapeNextOverlay.ytSpecButtonShapeNextText {
                     color: var(--yt-spec-text-primary) i;
                 }
 
@@ -1130,7 +1149,7 @@
                 }
 
                 /* Shuffle button */
-                .yt-spec-button-shape-next--overlay.yt-spec-button-shape-next--tonal {
+                .ytSpecButtonShapeNextOverlay.ytSpecButtonShapeNextTonal {
                     background: var(--yt-spec-base-background);
                     &:hover {
                         background: var(--yt-spec-static-overlay-filled-hover);
@@ -1286,10 +1305,10 @@
             #action-button > ytd-button-renderer,
             #sponsor-button > [button-renderer] {
                 > yt-button-shape > button {
-                    &.yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal,
-                    &.yt-spec-button-shape-next--call-to-action.yt-spec-button-shape-next--outline,
-                    &.yt-spec-button-shape-next--mono.yt-spec-button-shape-next--filled,
-                    &.yt-spec-button-shape-next--mono.yt-spec-button-shape-next--outline {
+                    &.ytSpecButtonShapeNextMono.ytSpecButtonShapeNextTonal,
+                    &.ytSpecButtonShapeNextCallToAction.ytSpecButtonShapeNextOutline,
+                    &.ytSpecButtonShapeNextMono.ytSpecButtonShapeNextFilled,
+                    &.ytSpecButtonShapeNextMono.ytSpecButtonShapeNextOutline {
                         color: var(--yt-spec-call-to-action) i;
                         border: 1px solid var(--yt-spec-call-to-action) i;
                         border-radius: buttonRadius i if (customOldLayout=="Enabled");
@@ -1300,13 +1319,13 @@
             }
             
             /* Join btn */
-/*             .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--outline {
+/*             .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextOutline {
                 color: var(--yt-spec-call-to-action);
                 border-color: var(--yt-spec-call-to-action);
             } */
             
             #edit-buttons ytd-button-renderer > yt-button-shape > a {
-                &.yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal {
+                &.ytSpecButtonShapeNextMono.ytSpecButtonShapeNextTonal {
                     color: var(--yt-spec-text-primary-inverse) i;
                     background-color: var(--yt-spec-call-to-action) i;
                 }
@@ -1314,7 +1333,7 @@
 
             #buttons > ytd-button-renderer > yt-button-shape > a,
             #sign-in-button > yt-button-shape > a {
-                &.yt-spec-button-shape-next--call-to-action.yt-spec-button-shape-next--outline {
+                &.ytSpecButtonShapeNextCallToAction.ytSpecButtonShapeNextOutline {
                     color: var(--yt-spec-call-to-action) i;
                     border: 1px solid var(--yt-spec-call-to-action) i;
                     border-radius: buttonRadius i if (customOldLayout=="Enabled");
@@ -1322,7 +1341,7 @@
             }
 
             #post-button > yt-button-shape > button {
-                &.yt-spec-button-shape-next--mono.yt-spec-button-shape-next--filled {
+                &.ytSpecButtonShapeNextMono.ytSpecButtonShapeNextFilled {
                     color: var(--yt-spec-text-primary-inverse) i;
                     background-color: var(--yt-spec-call-to-action) i;
                 }
@@ -1383,11 +1402,12 @@
                 }
             }
 
-            #segmented-dislike-button > ytd-toggle-button-renderer > yt-button-shape > button {
+            segmented-like-dislike-button-view-model dislike-button-view-model button {
 
-                &:not(:has(div.yt-spec-button-shape-next__button-text-content > span)) {
+                &:not(:has(div.ytSpecButtonShapeNextButtonTextContent > span)) {
                     & {
-                        margin: 0 20px;
+                        width: auto i;
+                        padding: 0 16px;
                     }
                     &::after {
                         content: selectLanguage;
@@ -1450,6 +1470,7 @@
         if (antiShorts) {
 
             /*Don't display shorts in search */
+            ytd-search grid-shelf-view-model:has(a[href^="/shorts/"]),
             grid-shelf-view-model.ytd-item-section-renderer {
                 display:none;
             }
@@ -1457,6 +1478,7 @@
             /* https://www.youtube.com/results?search_query=shorts */
             ytd-video-renderer[is-search],
             ytd-compact-video-renderer,
+            ytd-watch-next-secondary-results-renderer yt-lockup-view-model,
             ytd-reel-item-renderer,
             ytd-grid-video-renderer {
                 &:has(a[href^="/shorts/"]) {
@@ -1510,7 +1532,7 @@
 
         /*  ➡️ Hide Share Button */
         if (shareBtn) {
-            #top-level-buttons-computed > ytd-button-renderer > yt-button-view-model > button {
+            #top-level-buttons-computed > yt-button-view-model {
                 display: none;
             }
         }
@@ -1526,22 +1548,30 @@
             /* 🙏 Hide Thanks Button */
             &:has([d="M12.7\,12l6.6\,6.6l-0.7\,0.7L12\,12.7l-6.6\,6.6l-0.7-0.7l6.6-6.6L4.6\,5.4l0.7-0.7l6.6\,6.6l6.6-6.6l0.7\,0.7L12.7\,12z"]),
             &:has(path[d="M16.5\,3C19.02\,3\,21\,5.19\,21\,7.99c0\,3.7-3.28\,6.94-8.25\,11.86L12\,20.59l-0.74-0.73l-0.04-0.04C6.27\,14.92\,3\,11.69\,3\,7.99 C3\,5.19\,4.98\,3\,7.5\,3c1.4\,0\,2.79\,0.71\,3.71\,1.89L12\,5.9l0.79-1.01C13.71\,3.71\,15.1\,3\,16.5\,3 M16.5\,2c-1.74\,0-3.41\,0.88-4.5\,2.28 C10.91\,2.88\,9.24\,2\,7.5\,2C4.42\,2\,2\,4.64\,2\,7.99c0\,4.12\,3.4\,7.48\,8.55\,12.58L12\,22l1.45-1.44C18.6\,15.47\,22\,12.11\,22\,7.99 C22\,4.64\,19.58\,2\,16.5\,2L16.5\,2z M11.33\,10.86c0.2\,0.14\,0.53\,0.26\,1\,0.36c0.47\,0.1\,0.86\,0.22\,1.18\,0.35 c0.99\,0.4\,1.49\,1.09\,1.49\,2.07c0\,0.7-0.28\,1.27-0.83\,1.71c-0.33\,0.26-0.73\,0.43-1.17\,0.54V17h-2v-1.16 c-0.18-0.05-0.37-0.1-0.53-0.19c-0.46-0.23-0.92-0.55-1.18-0.95C9.15\,14.48\,9.06\,14.24\,9\,14h2c0.05\,0.09\,0.07\,0.18\,0.15\,0.25 c0.23\,0.19\,0.54\,0.29\,0.92\,0.29c0.36\,0\,0.63-0.07\,0.82-0.22s0.28-0.35\,0.28-0.59c0-0.25-0.11-0.45-0.34-0.6s-0.59-0.27-1.1-0.39 c-1.67-0.39-2.51-1.16-2.51-2.34c0-0.68\,0.26-1.26\,0.78-1.71c0.28-0.25\,0.62-0.43\,1-0.54V7h2v1.12c0.46\,0.11\,0.85\,0.29\,1.18\,0.57 C14.59\,9.05\,14.9\,9.48\,15\,10h-2c-0.04-0.09-0.1-0.17-0.16-0.24c-0.17-0.19-0.44-0.29-0.81-0.29c-0.32\,0-0.56\,0.08-0.74\,0.24 c-0.17\,0.16-0.26\,0.36-0.26\,0.6C11.03\,10.53\,11.13\,10.72\,11.33\,10.86z"]),
-            &:has([d="M11 17h2v-1h1c.55 0 1-.45 1-1v-3c0-.55-.45-1-1-1h-3v-1h4V8h-2V7h-2v1h-1c-.55 0-1 .45-1 1v3c0 .55.45 1 1 1h3v1H9v2h2v1zm5.5-15c-1.74 0-3.41.88-4.5 2.28C10.91 2.88 9.24 2 7.5 2 4.42 2 2 4.64 2 7.99c0 4.12 3.4 7.48 8.55 12.58L12 22l1.45-1.44C18.6 15.47 22 12.11 22 7.99 22 4.64 19.58 2 16.5 2zm-3.75 17.85-.75.74-.74-.73-.04-.04C6.27 14.92 3 11.69 3 7.99 3 5.19 4.98 3 7.5 3c1.4 0 2.79.71 3.71 1.89L12 5.9l.79-1.01C13.71 3.71 15.1 3 16.5 3 19.02 3 21 5.19 21 7.99c0 3.7-3.28 6.94-8.25 11.86z"]){
+            &:has([d="M11 17h2v-1h1c.55 0 1-.45 1-1v-3c0-.55-.45-1-1-1h-3v-1h4V8h-2V7h-2v1h-1c-.55 0-1 .45-1 1v3c0 .55.45 1 1 1h3v1H9v2h2v1zm5.5-15c-1.74 0-3.41.88-4.5 2.28C10.91 2.88 9.24 2 7.5 2 4.42 2 2 4.64 2 7.99c0 4.12 3.4 7.48 8.55 12.58L12 22l1.45-1.44C18.6 15.47 22 12.11 22 7.99 22 4.64 19.58 2 16.5 2zm-3.75 17.85-.75.74-.74-.73-.04-.04C6.27 14.92 3 11.69 3 7.99 3 5.19 4.98 3 7.5 3c1.4 0 2.79.71 3.71 1.89L12 5.9l.79-1.01C13.71 3.71 15.1 3 16.5 3 19.02 3 21 5.19 21 7.99c0 3.7-3.28 6.94-8.25 11.86z"]),
+            &:has(path[d="M16.25 2c-1.548-.002-3.05.531-4.25 1.509-.99-.803-2.188-1.308-3.454-1.459-1.266-.15-2.548.061-3.7.61-1.15.548-2.122 1.41-2.803 2.489C1.363 6.227 1 7.475 1 8.75c0 4.497 2.785 7.818 5.207 9.87 1.478 1.242 3.103 2.298 4.839 3.143l.096.044.03.013.01.005.003.002h.002c.273-.608.544-1.217.813-1.827l-.812 1.828.812.36.813-.361L12 20c.795 1.788.813 1.827.814 1.827l.002-.001.002-.001.01-.005.03-.013c.025-.01.057-.026.097-.045.08-.037.19-.09.33-.16 1.612-.817 3.125-1.818 4.508-2.982C20.216 16.568 23 13.247 23 8.75c0-1.79-.711-3.507-1.977-4.773C19.757 2.711 18.04 2 16.25 2ZM12 6.5c.265 0 .52.106.707.293.187.188.292.442.292.707v.653c.487.15.934.404 1.31.747.064.057.124.118.18.182l.015.018.006.006.002.004h.002v.002h.001c.085.1.149.215.188.34.04.124.055.255.045.385-.011.13-.047.257-.107.373-.06.117-.142.22-.242.304-.1.085-.214.15-.339.189-.124.04-.255.055-.386.044-.13-.01-.257-.047-.373-.107-.116-.06-.22-.141-.304-.241-.266-.26-.624-.406-.997-.405-.399 0-.63.105-.74.192-.087.069-.14.155-.14.313 0 .03.003.06.009.091l.004.01v.002l.004.002c.03.027.064.05.1.07.227.121.575.195 1.142.305.475.093 1.164.223 1.719.539.3.17.6.415.82.77.224.361.327.772.327 1.212 0 1.242-.955 2.096-2.245 2.386v.614c0 .265-.105.52-.293.707-.187.188-.442.293-.707.293-.265 0-.52-.105-.707-.293-.188-.187-.293-.442-.293-.707v-.605c-.635-.136-1.119-.396-1.475-.702-.278-.237-.504-.53-.661-.86l-.037-.085-.011-.032-.005-.015-.003-.006-.001-.003v-.001l.943-.316.003-.001-.947.316c-.074-.247-.05-.513.069-.742.118-.23.32-.404.565-.487.244-.083.511-.068.744.042.234.11.415.306.507.547l-.003-.009-.006-.014-.005-.013.01.018c.037.056.082.107.133.15.131.113.459.323 1.181.323.59 0 .927-.148 1.09-.27.156-.117.164-.211.164-.235 0-.119-.024-.157-.027-.163-.005-.007-.029-.041-.114-.09-.218-.124-.561-.205-1.118-.314-.463-.092-1.147-.212-1.693-.502-.335-.17-.621-.422-.831-.734-.23-.356-.35-.773-.342-1.197-.005-.36.073-.715.227-1.04.155-.324.381-.609.663-.832.29-.229.623-.389.98-.489V7.5c0-.265.105-.52.293-.707.187-.188.442-.293.707-.293Z"]),
+            &:has(path[d="M16.25 2A6.7 6.7 0 0012 3.509 6.75 6.75 0 001 8.75c0 4.497 2.784 7.818 5.207 9.87a23.498 23.498 0 004.839 3.143l.096.044.03.013.01.005.003.002.002.001c.273-.609.544-1.218.813-1.828 0 0-9-4-9-11.25a4.75 4.75 0 018.932-2.247A1 1 0 0011 7.5v.638c-.357.1-.689.26-.979.49A2.35 2.35 0 009.13 10.5c-.007.424.112.84.342 1.197.21.31.497.563.831.734.546.29 1.23.411 1.693.502.557.109.899.19 1.117.315.086.048.109.082.114.09.004.006.028.045.028.162 0 .024-.008.118-.165.235-.162.122-.5.27-1.09.27-.721 0-1.049-.21-1.181-.323a.6.6 0 01-.142-.168l.005.013.006.014.002.009a.996.996 0 00-1.884.64l.947-.316-.003.001c-.875.292-.939.314-.943.317l.001.003.003.006.004.015.012.032c.045.111.1.218.162.321.146.236.324.444.535.624.357.306.841.566 1.476.702v.605a1 1 0 002 0v-.614c1.29-.289 2.245-1.144 2.245-2.386 0-.44-.103-.852-.327-1.212-.22-.355-.52-.6-.82-.77-.555-.316-1.244-.445-1.719-.539-.567-.111-.915-.185-1.143-.305a.5.5 0 01-.1-.07l-.004-.003-.003-.009a.4.4 0 01-.009-.092c0-.158.053-.244.14-.314.109-.086.341-.19.74-.19.373-.001.73.144.997.404a.996.996 0 001.518-1.286l-.699.58.698-.582v-.001l-.002-.001-.002-.003-.006-.006-.016-.018a2.984 2.984 0 00-.178-.182A3.45 3.45 0 0013 8.154V7.5a1 1 0 00-.933-.997A4.75 4.75 0 0121 8.75C21 16 12 20 12 20l.813 1.827.002-.001.003-.001.01-.005.029-.013.097-.045c.081-.037.191-.09.33-.16a23.5 23.5 0 004.509-2.982C20.216 16.568 23 13.248 23 8.75A6.75 6.75 0 0016.25 2Zm-3.437 19.827L12 20l-.813 1.828.813.36.813-.361Z"]){
                 display: none if thanksBtn;
             }
 
             /* ✂️ Hide Clip Button */
             &:has(path[d="M8\,7c0\,0.55-0.45\,1-1\,1S6\,7.55\,6\,7c0-0.55\,0.45-1\,1-1S8\,6.45\,8\,7z M7\,16c-0.55\,0-1\,0.45-1\,1c0\,0.55\,0.45\,1\,1\,1s1-0.45\,1-1 C8\,16.45\,7.55\,16\,7\,16z M10.79\,8.23L21\,18.44V20h-3.27l-5.76-5.76l-1.27\,1.27C10.89\,15.97\,11\,16.47\,11\,17c0\,2.21-1.79\,4-4\,4 c-2.21\,0-4-1.79-4-4c0-2.21\,1.79-4\,4-4c0.42\,0\,0.81\,0.08\,1.19\,0.2l1.37-1.37l-1.11-1.11C8\,10.89\,7.51\,11\,7\,11c-2.21\,0-4-1.79-4-4 c0-2.21\,1.79-4\,4-4c2.21\,0\,4\,1.79\,4\,4C11\,7.43\,10.91\,7.84\,10.79\,8.23z M10.08\,8.94L9.65\,8.5l0.19-0.58C9.95\,7.58\,10\,7.28\,10\,7 c0-1.65-1.35-3-3-3S4\,5.35\,4\,7c0\,1.65\,1.35\,3\,3\,3c0.36\,0\,0.73-0.07\,1.09-0.21L8.7\,9.55l0.46\,0.46l1.11\,1.11l0.71\,0.71l-0.71\,0.71 L8.9\,13.91l-0.43\,0.43l-0.58-0.18C7.55\,14.05\,7.27\,14\,7\,14c-1.65\,0-3\,1.35-3\,3c0\,1.65\,1.35\,3\,3\,3s3-1.35\,3-3 c0-0.38-0.07-0.75-0.22-1.12l-0.25-0.61L10\,14.8l1.27-1.27l0.71-0.71l0.71\,0.71L18.15\,19H20v-0.15L10.08\,8.94z M17.73\,4H21v1.56 l-5.52\,5.52l-2.41-2.41L17.73\,4z M18.15\,5l-3.67\,3.67l1\,1L20\,5.15V5H18.15z"]),
-            &:has([d="M8 7c0 .55-.45 1-1 1s-1-.45-1-1 .45-1 1-1 1 .45 1 1zm-1 9c-.55 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1zm3.79-7.77L21 18.44V20h-3.27l-5.76-5.76-1.27 1.27c.19.46.3.96.3 1.49 0 2.21-1.79 4-4 4s-4-1.79-4-4 1.79-4 4-4c.42 0 .81.08 1.19.2l1.37-1.37-1.11-1.11C8 10.89 7.51 11 7 11c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4c0 .43-.09.84-.21 1.23zm-.71.71-.43-.44.19-.58c.11-.34.16-.64.16-.92 0-1.65-1.35-3-3-3S4 5.35 4 7s1.35 3 3 3c.36 0 .73-.07 1.09-.21l.61-.24.46.46 1.11 1.11.71.71-.71.71-1.37 1.37-.43.43-.58-.18C7.55 14.05 7.27 14 7 14c-1.65 0-3 1.35-3 3s1.35 3 3 3 3-1.35 3-3c0-.38-.07-.75-.22-1.12l-.25-.61.47-.47 1.27-1.27.71-.71.71.71L18.15 19H20v-.15l-9.92-9.91zM17.73 4H21v1.56l-5.52 5.52-2.41-2.41L17.73 4zm.42 1-3.67 3.67 1 1L20 5.15V5h-1.85z"]){
+            &:has([d="M8 7c0 .55-.45 1-1 1s-1-.45-1-1 .45-1 1-1 1 .45 1 1zm-1 9c-.55 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1zm3.79-7.77L21 18.44V20h-3.27l-5.76-5.76-1.27 1.27c.19.46.3.96.3 1.49 0 2.21-1.79 4-4 4s-4-1.79-4-4 1.79-4 4-4c.42 0 .81.08 1.19.2l1.37-1.37-1.11-1.11C8 10.89 7.51 11 7 11c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4c0 .43-.09.84-.21 1.23zm-.71.71-.43-.44.19-.58c.11-.34.16-.64.16-.92 0-1.65-1.35-3-3-3S4 5.35 4 7s1.35 3 3 3c.36 0 .73-.07 1.09-.21l.61-.24.46.46 1.11 1.11.71.71-.71.71-1.37 1.37-.43.43-.58-.18C7.55 14.05 7.27 14 7 14c-1.65 0-3 1.35-3 3s1.35 3 3 3 3-1.35 3-3c0-.38-.07-.75-.22-1.12l-.25-.61.47-.47 1.27-1.27.71-.71.71.71L18.15 19H20v-.15l-9.92-9.91zM17.73 4H21v1.56l-5.52 5.52-2.41-2.41L17.73 4zm.42 1-3.67 3.67 1 1L20 5.15V5h-1.85z"]),
+            &:has(path[d="m13.414 12.001 8.485-8.485a2 2 0 00-2.828.001L12 10.587 9.444 8.033A4 4 0 108.03 9.447L10.586 12l-2.554 2.555a4 4 0 101.414 1.414L12 13.416l7.07 7.071a2 2 0 002.829 0l-8.485-8.486ZM8 6.001a2 2 0 11-4 0 2 2 0 014 0Zm14 11.6V6.404l-5.598 5.598 5.598 5.6Zm-14 .4a2 2 0 11-4 0 2 2 0 014 0Z"]),
+            &:has(path[d="M6 2.002a4 4 0 102.03 7.445L10.586 12l-2.554 2.555a4 4 0 101.414 1.414L12 13.416l7.07 7.071a2 2 0 002.829 0L9.446 8.032A4 4 0 006 2.002Zm8.826 8.588 7.073-7.074a2 2 0 00-2.828 0l-5.66 5.66 1.415 1.414ZM8 6a2 2 0 11-4 0 2 2 0 014 0Zm0 12a2 2 0 11-4 0 2 2 0 014 0Z"]){
                 display: none if clipBtn;
             }
 
-            &:has([d="M6 6H3v1h3V6zm15 5h-3v1h3v-1zM6 16H3v1h3v-1zM21 6H8v1h13V6zm-5 5H3v1h13v-1zm5 5H8v1h13v-1z"]) {
+            &:has([d="M6 6H3v1h3V6zm15 5h-3v1h3v-1zM6 16H3v1h3v-1zM21 6H8v1h13V6zm-5 5H3v1h13v-1zm5 5H8v1h13v-1z"]) ,
+            &:has(path[d="M19 1H5a2 2 0 00-2 2v18a2 2 0 002 2h14a2 2 0 002-2V3a2 2 0 00-2-2ZM5 21V3h14v18H5ZM9 5H8a1 1 0 000 2h1a1 1 0 000-2Zm7 0h-4a1 1 0 100 2h4a1 1 0 100-2Zm0 4a1 1 0 100 2 1 1 0 000-2Zm-3 0H8a1 1 0 000 2h5a1 1 0 000-2Zm-3 4H8a1 1 0 000 2h2a1 1 0 000-2Zm6 0h-3a1 1 0 000 2h3a1 1 0 000-2Zm-4 4H8a1 1 0 000 2h4a1 1 0 000-2Z"]){
                 display: none if tranScriptBtn;
             }
             
             /* 💾 Hide Save Button */
-            &:has(path[d="M22\,13h-4v4h-2v-4h-4v-2h4V7h2v4h4V13z M14\,7H2v1h12V7z M2\,12h8v-1H2V12z M2\,16h8v-1H2V16z"]) {
+            &:has(path[d="M22\,13h-4v4h-2v-4h-4v-2h4V7h2v4h4V13z M14\,7H2v1h12V7z M2\,12h8v-1H2V12z M2\,16h8v-1H2V16z"]) ,
+            &:has(path[d="M19 2H5a2 2 0 00-2 2v16.887c0 1.266 1.382 2.048 2.469 1.399L12 18.366l6.531 3.919c1.087.652 2.469-.131 2.469-1.397V4a2 2 0 00-2-2Z"]),
+            &:has(path[d="M19 2H5a2 2 0 00-2 2v16.887c0 1.266 1.382 2.048 2.469 1.399L12 18.366l6.531 3.919c1.087.652 2.469-.131 2.469-1.397V4a2 2 0 00-2-2ZM5 20.233V4h14v16.233l-6.485-3.89-.515-.309-.515.309L5 20.233Z"]),
+            &:has(path[d="M19 15a1 1 0 011 1v2h2a1 1 0 110 2h-2v2a1 1 0 11-2 0v-2h-2a1 1 0 110-2h2v-2a1 1 0 011-1Zm-6 4H4a1 1 0 110-2h9v2Zm7-8a1 1 0 110 2H4a1 1 0 110-2h16Zm0-6a1 1 0 110 2H4a1 1 0 010-2h16Z"]){
                 display: none if saveBtn;
             }
         }
@@ -1594,30 +1624,30 @@
         
         /* 🎨 Like/Dislike colors */
         if (customOldLayout=="Enabled" && !oldIcons && hideLikeAnimation) {
-            ytd-segmented-like-dislike-button-renderer #segmented-like-button button[aria-pressed="true"] yt-icon {
+            segmented-like-dislike-button-view-model like-button-view-model button[aria-pressed="true"] .ytSpecButtonShapeNextIcon {
                 content: var(--like-img2);
                 filter: invert(51%) sepia(96%) saturate(1268%) hue-rotate(185deg) brightness(101%) contrast(103%) if (likeDislike=="Navy-Blue");
                 filter: invert(58%) sepia(42%) saturate(5218%) hue-rotate(87deg) brightness(119%) contrast(125%) if (likeDislike=="Classic");
             }
 
-            html[dark] ytd-segmented-like-dislike-button-renderer #segmented-like-button button[aria-pressed="true"] yt-icon {
+            html[dark] segmented-like-dislike-button-view-model like-button-view-model button[aria-pressed="true"] .ytSpecButtonShapeNextIcon {
                 filter: invert() if (likeDislike=="None");
             }
 
-            html:not([dark]) ytd-segmented-like-dislike-button-renderer #segmented-like-button button[aria-pressed="true"] yt-icon {
+            html:not([dark]) segmented-like-dislike-button-view-model like-button-view-model button[aria-pressed="true"] .ytSpecButtonShapeNextIcon {
                 filter: invert(0) if (likeDislike=="None");
             }
         }
 
         if (customOldLayout=="Enabled" && oldIcons) {
-            ytd-segmented-like-dislike-button-renderer #segmented-like-button button[aria-pressed="true"] yt-icon {
+            segmented-like-dislike-button-view-model like-button-view-model button[aria-pressed="true"] .ytSpecButtonShapeNextIcon {
                 filter: invert(51%) sepia(96%) saturate(1268%) hue-rotate(185deg) brightness(101%) contrast(103%) i if (likeDislike=="Navy-Blue");
                 filter: invert(58%) sepia(42%) saturate(5218%) hue-rotate(87deg) brightness(119%) contrast(125%) i if (likeDislike=="Classic");
             }
         }
 
         /* 👍 Like Button Color */
-        #segmented-like-button button[aria-pressed="true"] yt-icon path {
+        segmented-like-dislike-button-view-model like-button-view-model button[aria-pressed="true"] .yt-icon-shape path {
             if (likeDislike=="Navy-Blue") {
                 fill: var(--color1) i;
                 stroke: var(--color1) i;
@@ -1630,7 +1660,7 @@
         }
 
         /* 👎 Dislike Button Color */
-        #segmented-dislike-button button[aria-pressed="true"] yt-icon path {
+        segmented-like-dislike-button-view-model dislike-button-view-model button[aria-pressed="true"] .yt-icon-shape path {
             fill: var(--dislike-red) i if (likeDislike=="Classic");
             fill: var(--color1) i if (likeDislike=="Navy-Blue");
         }
@@ -1648,6 +1678,14 @@
 
         /* 👀 Watched Overlay */
         if (watchedOverlay) {
+            yt-thumbnail-view-model:has(yt-thumbnail-overlay-progress-bar-view-model)::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: rgba(90, 90, 90, 0.7);
+                pointer-events: none;
+            }
+
             #overlays > ytd-thumbnail-overlay-resume-playback-renderer {
                 position: absolute;
                 top: 0;
@@ -1719,10 +1757,11 @@
             }
 
             ytd-rich-grid-media,
+            yt-lockup-view-model,
             ytd-compact-video-renderer,
             ytd-grid-video-renderer,
             ytd-rich-item-renderer,
-            ytd-comment-renderer,
+            ytd-comment-view-model,
             ytd-compact-playlist-renderer,
             ytd-grid-renderer,
             ytd-video-renderer,
@@ -1751,6 +1790,12 @@
 
         /* 🎦 Display Full Title For Videos */
         if displayFullTitle {
+            .ytLockupMetadataViewModelTitle {
+                display: block i;
+                max-height: unset i;
+                -webkit-line-clamp: unset i;
+            }
+
             ytd-grid-video-renderer,
             ytd-rich-grid-media[mini-mode] {
                 #video-title {
@@ -1807,6 +1852,7 @@
         /* ✅ Blue Check Mark */
         if (blueCheckMark) {
             @css {
+                [d="M12 1C5.925 1 1 5.925 1 12s4.925 11 11 11 11-4.925 11-11S18.075 1 12 1Zm5.707 7.293a1 1 0 010 1.414L10 17.414l-3.707-3.707a1 1 0 111.414-1.414L10 14.586l6.293-6.293a1 1 0 011.414 0Z"],
                 [d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zM9.8 17.3l-4.2-4.1L7 11.8l2.8 2.7L17 7.4l1.4 1.4-8.6 8.5z"] {
                     color: #1d9bf0;
                     d: path("M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z");
@@ -1826,9 +1872,29 @@
             display: none i;
         }
         
+        #below > div > div[hidden]:has(> #meta.ytd-watch-flexy),
         #meta-contents[hidden],
         #info-contents[hidden] {
             display: block i;
+        }
+
+        /* Without the userscript YouTube leaves the old description empty:
+           keep the current channel row and description in that case */
+        ytd-watch-flexy:not(:has(ytd-video-secondary-info-renderer ytd-video-owner-renderer)) {
+            #bottom-row.ytd-watch-metadata,
+            #description.ytd-watch-metadata {
+                display: block i;
+            }
+
+            /* Already in the current description */
+            #info-contents,
+            #info-contents[hidden] {
+                display: none i;
+            }
+
+            #owner.ytd-watch-metadata {
+                visibility: visible i;
+            }
         }
 
         /* Remove morden description when expaneded */
@@ -2022,28 +2088,28 @@
             &[hidden],
             &[invisible] {
                 display: block i;
-                > .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal {
+                > .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextTonal {
                     Unsubscribe();
                 }
             }
         }
 
         yt-button-shape.ytd-subscribe-button-renderer:not([hidden]) {
-            .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--filled,
+            .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextFilled,
 
             /* Fix for Shorts */
-            .yt-spec-button-shape-next--overlay.yt-spec-button-shape-next--filled {
+            .ytSpecButtonShapeNextOverlay.ytSpecButtonShapeNextFilled {
                 Subscribe();
             }
         }
 
         /* Subscribe button on Channel pages tap */
         ytd-subscribe-button-renderer[button-style=COMPACT_GRAY] {
-            yt-button-shape.ytd-subscribe-button-renderer .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal {
+            yt-button-shape.ytd-subscribe-button-renderer .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextTonal {
                 Subscribe();
             }
 
-            &:not(:has(#notification-preference-toggle-button[hidden])) yt-button-shape.ytd-subscribe-button-renderer .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal {
+            &:not(:has(#notification-preference-toggle-button[hidden])) yt-button-shape.ytd-subscribe-button-renderer .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextTonal {
                 Unsubscribe();
             }
         }
@@ -2051,16 +2117,16 @@
         /* Revert notification button */
         #notification-preference-button > ytd-subscription-notification-toggle-button-renderer-next > yt-button-shape > button {
             /* Removes background color around bell icon */
-            &.yt-spec-button-shape-next.yt-spec-button-shape-next--tonal {
+            &.ytSpecButtonShapeNextHost.ytSpecButtonShapeNextTonal {
                 background-color: t i;
                 padding-right: 4px;
             }
 
             /* Removes down arrow and "Subscribed" */
             > div {
-                &.cbox.yt-spec-button-shape-next--button-text-content,
-                &.yt-spec-button-shape-next__secondary-icon,
-                &.yt-spec-button-shape-next__button-text-content {
+                &.ytSpecButtonShapeNextButtonTextContent,
+                &.ytSpecButtonShapeNextSecondaryIcon,
+                &.ytSpecButtonShapeNextButtonTextContent {
                     display: none;
                 }
             }
@@ -2080,12 +2146,12 @@
 
 
         /* Removes background color */
-        .yt-spec-button-shape-next--call-to-action.yt-spec-button-shape-next--text,
+        .ytSpecButtonShapeNextCallToAction.ytSpecButtonShapeNextText,
         .yt-simple-endpoint.style-scope.ytd-subscription-notification-toggle-button-renderer yt-icon-button,
-        .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal,
-        .yt-spec-touch-feedback-shape__fill,
-        .yt-spec-button-shape-next.yt-spec-button-shape-next--text.yt-spec-button-shape-next--icon-only-default,
-        .yt-spec-button-shape-next.yt-spec-button-shape-next--tonal.yt-spec-button-shape-next--icon-button {
+        .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextTonal,
+        .ytSpecTouchFeedbackShapeFill,
+        .ytSpecButtonShapeNextHost.ytSpecButtonShapeNextText.ytSpecButtonShapeNextIconOnlyDefault,
+        .ytSpecButtonShapeNextHost.ytSpecButtonShapeNextTonal.ytSpecButtonShapeNextIconButton {
             background-color: t i;
         }
 
@@ -2105,11 +2171,11 @@
             border-radius: 0;
         }
 
-        #segmented-dislike-button > ytd-toggle-button-renderer > yt-button-shape > button {
+        segmented-like-dislike-button-view-model dislike-button-view-model button {
             padding-right: 6px;
         }
 
-        #segmented-like-button > ytd-toggle-button-renderer > yt-button-shape > button {
+        segmented-like-dislike-button-view-model like-button-view-model button {
             padding-left: 12px;
         }
 
@@ -2143,20 +2209,20 @@
         }
 
         /* Remove background color and padding right of the button that cannot be use  (Youtube for kids) */
-        .yt-spec-button-shape-next--disabled.yt-spec-button-shape-next--tonal {
+        .ytSpecButtonShapeNextDisabled.ytSpecButtonShapeNextTonal {
             background-color: t i;
             padding-right: 6px;
             padding-left: 24px;
         }
 
         /* Removes spacing between tool icon */
-        .yt-spec-button-shape-next.yt-spec-button-shape-next--tonal.yt-spec-button-shape-next--mono.yt-spec-button-shape-next--size-m.yt-spec-button-shape-next--icon-button.yt-spec-button-shape-next--segmented-end,
-        .yt-spec-button-shape-next.yt-spec-button-shape-next--tonal.yt-spec-button-shape-next--mono.yt-spec-button-shape-next--size-m.yt-spec-button-shape-next--icon-leading {
+        .ytSpecButtonShapeNextHost.ytSpecButtonShapeNextTonal.ytSpecButtonShapeNextMono.ytSpecButtonShapeNextSizeM.ytSpecButtonShapeNextIconButton.ytSpecButtonShapeNextSegmentedEnd,
+        .ytSpecButtonShapeNextHost.ytSpecButtonShapeNextTonal.ytSpecButtonShapeNextMono.ytSpecButtonShapeNextSizeM.ytSpecButtonShapeNextIconLeading {
             padding-right: 6px;
             padding-left: 24px;
         }
 
-        .yt-spec-touch-feedback-shape--touch-response .yt-spec-touch-feedback-shape__stroke {
+        .ytSpecTouchFeedbackShapeTouchResponse .ytSpecTouchFeedbackShapeStroke {
             border: none;
         }
 
@@ -2167,7 +2233,7 @@
         yt-dropdown-menu[modern-buttons] #icon-label.yt-dropdown-menu,
 
         /* Dislike */
-        #segmented-dislike-button > ytd-toggle-button-renderer > yt-button-shape > button > #text,
+        segmented-like-dislike-button-view-model dislike-button-view-model button > #text,
 
         /* Translate -> TRANSLATE */
         #top-level-buttons-computed > div > button > span,
@@ -2175,17 +2241,17 @@
             text-transform: uppercase;
         }
 
-        .yt-spec-button-shape-next--size-m,
-        .yt-spec-touch-feedback-shape__stroke {
+        .ytSpecButtonShapeNextSizeM,
+        .ytSpecTouchFeedbackShapeStroke {
             border-radius: borderRadius i;
         }
 
-        .yt-spec-button-shape-next--size-m.yt-spec-button-shape-next--segmented-start::after {
+        .ytSpecButtonShapeNextSizeM.ytSpecButtonShapeNextSegmentedStart::after {
             display: none;
         }
 
 
-        .yt-spec-button-shape-next--size-m.yt-spec-button-shape-next--segmented-end {
+        .ytSpecButtonShapeNextSizeM.ytSpecButtonShapeNextSegmentedEnd {
             border-radius: 0 18px 18px 0 i;
         }
     }
@@ -2336,7 +2402,7 @@
 
         #author-thumbnail {
             &.ytd-comment-simplebox-renderer,
-            &.ytd-comment-renderer yt-img-shadow.ytd-comment-renderer,
+            &.ytd-comment-view-model yt-img-shadow.ytd-comment-view-model,
             &.ytd-creator-heart-renderer,
             &.ytd-backstage-post-renderer yt-img-shadow.ytd-backstage-post-renderer,
             &.ytd-commentbox,
@@ -2432,8 +2498,7 @@
         /* Search box */
         ytd-multi-page-menu-renderer,
         ytd-playlist-panel-renderer[modern-panels]:not([within-miniplayer]) #container.ytd-playlist-panel-renderer,
-        ytd-searchbox[desktop-searchbar-style=rounded_corner_autofocus] #container.ytd-searchbox,
-        ytd-searchbox[desktop-searchbar-style=rounded_corner_autofocus] #search-icon-legacy.ytd-searchbox,
+        .ytSearchboxComponentSuggestionsContainer,
 
         /* No rounded thumbnails */
         ytd-thumbnail[size=medium] a.ytd-thumbnail,
@@ -2607,11 +2672,11 @@
             border-bottom-left-radius: borderRadius;
         }
 
-        #search-icon-legacy.ytd-searchbox {
+        .ytSearchboxComponentSearchButton {
             border-radius: 0 borderRadius borderRadius 0 i;
         }
 
-        #container.ytd-searchbox {
+        .ytSearchboxComponentInputBox {
             border-radius: borderRadius 0 0 borderRadius i;
         }
 
@@ -2632,7 +2697,7 @@
             border-radius: 100vh i;
         }
 
-        .yt-spec-button-shape-next--size-m,
+        .ytSpecButtonShapeNextSizeM,
         /* Subscribe button in the end screen */
         .ytp-sb-subscribe,
         .ytp-sb-unsubscribe,
@@ -2674,12 +2739,12 @@
         }
 
         /* Like button */
-        .yt-spec-button-shape-next--size-m.yt-spec-button-shape-next--segmented-start {
+        .ytSpecButtonShapeNextSizeM.ytSpecButtonShapeNextSegmentedStart {
             border-radius: buttonRadius 0 0 buttonRadius i;
         }
 
         /* Dislike button */
-        .yt-spec-button-shape-next--size-m.yt-spec-button-shape-next--segmented-end {
+        .ytSpecButtonShapeNextSizeM.ytSpecButtonShapeNextSegmentedEnd {
             border-radius: 0 buttonRadius buttonRadius 0 i;
         }
     }
@@ -2726,7 +2791,7 @@
     }
 
     /* Change color of reply button */
-    #reply-button-end > ytd-button-renderer > yt-button-shape > a > div.cbox.yt-spec-button-shape-next--button-text-content,
+    #reply-button-end > ytd-button-renderer > yt-button-shape > a > div.ytSpecButtonShapeNextButtonTextContent,
 
     /* Change color of translate button */
     div[name="translate_btn"] > button[class] {
@@ -2734,7 +2799,7 @@
     }
 
     /* Removes bg from translate button */
-    .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--text:hover {
+    .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextText:hover {
         background-color: t i;
     }
 
@@ -2832,7 +2897,8 @@
     }
     
     /* Remove thumbnail stack */
-    yt-collections-stack {
+    .ytCollectionsStackCollectionStack1,
+    .ytCollectionsStackCollectionStack2 {
         display: none;
     }
     
@@ -2854,7 +2920,7 @@
                 flex-direction: row-reverse;
                 padding: 0;
             }
-            .yt-spec-button-shape-next--size-m.yt-spec-button-shape-next--icon-trailing .yt-spec-button-shape-next__icon {
+            .ytSpecButtonShapeNextSizeM.ytSpecButtonShapeNextIconTrailing .ytSpecButtonShapeNextIcon {
                 margin-right: 6px;
                 margin-left: 0;
             }
@@ -2931,17 +2997,17 @@
         font-weight: 400 i;
     }
     html:not([dark]) yt-flexible-actions-view-model {
-        .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal {
+        .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextTonal {
             background-color: rgba(0,0,0,0.05) i;
         }
     }
     html[dark] yt-flexible-actions-view-model {
-        .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal {
+        .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextTonal {
             background-color: rgba(255,255,255,0.05) i;
         }
     }
 
-    .yt-flexible-actions-view-model-wiz--scrollable {
+    .ytFlexibleActionsViewModelScrollable {
         overflow-x: hidden;
     }
 
@@ -3017,6 +3083,133 @@
         }
     }
     
+    /* ---------------------------------------------------------------- */
+    /* 🆕 Layout 2026: yt-lockup-view-model cards, compact sidebar,     */
+    /*    side rail. YouTube renamed its CSS classes to camelCase.      */
+    /* ---------------------------------------------------------------- */
+
+    /* Channel profile on the new cards */
+    if (customMoreVideos=="Enabled" && hideProfile) {
+        [page-subtype="home"],
+        [page-subtype="subscriptions"] {
+            .ytLockupMetadataViewModelAvatar {
+                display: none;
+            }
+        }
+    }
+
+    /* 🔎 Search page: playlists and mixes are now yt-lockup-view-model */
+    if (customMoreVideos=="Enabled" && (searchPage=="Enabled" || searchPage=="Auto")) {
+        ytd-search.ytd-page-manager {
+            yt-lockup-view-model {
+                defaultMargin();
+                margin-top: 16px i;
+            }
+
+            .ytLockupViewModelHorizontal {
+                flex-direction: column;
+                height: auto;
+            }
+
+            .ytLockupViewModelHorizontal .ytLockupViewModelContentImage {
+                flex: none;
+                width: 100% i; /* inline width: 50% */
+                max-width: none i;
+                padding: 0 i;
+            }
+
+            .ytLockupViewModelHorizontal .ytLockupViewModelMetadata {
+                width: 100%;
+                margin-top: 12px;
+            }
+
+            .ytLockupMetadataViewModelTitle {
+                font-size: 1.4rem i;
+                line-height: 2rem i;
+                font-weight: 500;
+            }
+
+            /* Remove the list of videos under a playlist */
+            yt-lockup-view-model:has(a[href*="list="]) .ytContentMetadataViewModelMetadataRow:nth-child(n + 2):not(:has(a[href^="/playlist"])) {
+                display: none;
+            }
+        }
+    }
+
+    if (customOldLayout=="Enabled") {
+
+        /* No rounded thumbnails, banner and panels */
+        yt-thumbnail-view-model,
+        .ytSpecTouchFeedbackShapeThumbnailSizeSmall > div,
+        .ytSpecTouchFeedbackShapeThumbnailSizeMedium > div,
+        .ytSpecTouchFeedbackShapeThumbnailSizeLarge > div,
+        .shortsLockupViewModelHostThumbnailParentContainerRounded,
+        .shortsLockupViewModelHostMetadataRounded,
+        yt-image-banner-view-model,
+        ytd-engagement-panel-section-list-renderer,
+        #description.ytd-watch-metadata,
+        ytd-watch-flexy[rounded-player] #ytd-player.ytd-watch-flexy,
+        ytd-watch-flexy[rounded-player-large] #ytd-player.ytd-watch-flexy {
+            border-radius: borderRadius i;
+        }
+
+        .ytSideRailViewModelButton button,
+        .ytSideRailViewModelButton yt-touch-feedback-shape,
+        .ytSideRailViewModelButton yt-touch-feedback-shape > div {
+            border-radius: borderRadius i;
+        }
+
+        /* Hover and light layers follow the shape of their button */
+        .ytSpecButtonShapeNextSizeM {
+            yt-touch-feedback-shape,
+            yt-touch-feedback-shape > div,
+            yt-light-shape,
+            yt-light-shape > div {
+                border-radius: inherit i;
+            }
+        }
+
+        .ytSegmentedLikeDislikeButtonViewModelLightShape,
+        .ytSegmentedLikeDislikeButtonViewModelLightShape > div {
+            border-radius: buttonRadius i;
+        }
+
+        /* 📐 Old sidebar: 402px column with 168px thumbnails */
+        if (compactSidebar) {
+            ytd-watch-flexy:not([fixed-default-panels]) {
+                --ytd-watch-flexy-sidebar-width: 402px i;
+                --ytd-watch-compact-thumbnail-width: 168px i;
+            }
+
+            /* Not in the October 2026 layout, where this list is a grid under the player */
+            ytd-watch-flexy:not([fixed-default-panels]) ytd-watch-next-secondary-results-renderer {
+                .ytLockupViewModelCompact .ytLockupViewModelContentImage {
+                    flex: none i;
+                    width: 168px i;
+                    max-width: 168px i;
+                    padding-right: 8px i;
+                }
+
+                .ytLockupViewModelCompact .ytLockupMetadataViewModelTitle {
+                    font-size: 1.4rem;
+                    line-height: 2rem;
+                    font-weight: 500;
+                }
+            }
+        }
+
+        /* ❌ Side rail of the October 2026 watch page */
+        if (hideSideRail) {
+            #fixed-side-menu.ytd-watch-flexy {
+                display: none i;
+            }
+
+            ytd-watch-flexy {
+                --ytd-watch-flexy-fixed-side-menu-width: 0px i;
+            }
+        }
+    }
+
     if (customOldLayout=="Enabled" && oldIcons) {
         
         svg:not(:root) {
@@ -3359,8 +3552,200 @@
         }
         
         svgPolygonArr = ("18.4,14.6 12,8.3 5.6,14.6 6.4,15.4 12,9.7 17.6,15.4 " "19.35,11.5 11.5,3.65 3.65,11.5 4.35,12.21 11,5.56 11,20 12,20 12,5.56 18.65,12.21 " "18.65,11.65 12,18.29 12,4 11,4 11,18.29 4.35,11.65 3.65,12.35 11.5,20.21 19.35,12.35 ")
-        iconArr = (navbarIconsClick subscriptionsPageIconsNoColors arrowIconsNoColor watchPageIconsNoColor playlistPageIconsNoColor livechatNoColor)
-        iconArrColor = (subscriptionsPageIcons playlistPageIcons searchPageIcons arrowIcons navbarIcons headerIcons historyPageIcon watchPageIcons flyoutMenuIcon livechatColor) 
+        /* Icon set served since late 2025 / 2026 (youtube_outline_experimental) */
+        icons2026 = {
+            /* Home */
+            "m11.485 2.143-8 4.8-2 1.2a1 1 0 001.03 1.714L3 9.567V20a2 2 0 002 2h6v-7h2v7h6a2 2 0 002-2V9.567l.485.29a1 1 0 001.03-1.714l-2-1.2-8-4.8a1 1 0 00-1.03 0ZM5 8.366l7-4.2 7 4.2V20h-4v-5.5a1.5 1.5 0 00-1.5-1.5h-3A1.5 1.5 0 009 14.5V20H5V8.366Z": "M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8",
+            /* Shorts */
+            "m13.974 2.052-8 4.7a4 4 0 00.385 7.097l.942.423-1.327.78a4 4 0 004.052 6.897l8-4.7a4.001 4.001 0 00-.384-7.096L16.7 9.73l1.326-.78a4 4 0 10-4.052-6.897ZM10 15V9l5 3-5 3Z": "M17.77 10.32c-.77-.32-1.2-.5-1.2-.5L18 9.06c1.84-.96 2.53-3.23 1.56-5.06s-3.24-2.53-5.07-1.56L6 6.94c-1.29.68-2.07 2.04-2 3.49.07 1.42.93 2.67 2.22 3.25.03.01 1.2.5 1.2.5L6 14.93c-1.83.97-2.53 3.24-1.56 5.07.97 1.83 3.24 2.53 5.07 1.56l8.5-4.5c1.29-.68 2.06-2.04 1.99-3.49-.07-1.42-.94-2.68-2.23-3.25zM10 14.65v-5.3L15 12l-5 2.65z",
+            "m13.467 1.19-8 4.7a5 5 0 00-.255 8.46 5 5 0 005.32 8.462l8-4.7a5 5 0 00.258-8.462 5 5 0 001.641-6.464l-.12-.217a5 5 0 00-6.844-1.78m5.12 2.79a2.999 2.999 0 01-1.067 4.107l-1.327.78a1 1 0 00.096 1.775l.943.423a3 3 0 01.288 5.323l-8 4.7a3 3 0 01-3.039-5.173l1.327-.78a1 1 0 00-.097-1.775l-.942-.423a3 3 0 01-.288-5.323l8-4.7a3 3 0 014.106 1.066ZM15 12l-5-3v6l5-3Z": "M17.77 10.32c-.77-.32-1.2-.5-1.2-.5L18 9.06c1.84-.96 2.53-3.23 1.56-5.06s-3.24-2.53-5.07-1.56L6 6.94c-1.29.68-2.07 2.04-2 3.49.07 1.42.93 2.67 2.22 3.25.03.01 1.2.5 1.2.5L6 14.93c-1.83.97-2.53 3.24-1.56 5.07.97 1.83 3.24 2.53 5.07 1.56l8.5-4.5c1.29-.68 2.06-2.04 1.99-3.49-.07-1.42-.94-2.68-2.23-3.25zM10 14.65v-5.3L15 12l-5 2.65z",
+            /* Subscriptions */
+            "M18 1H6a2 2 0 00-2 2h16a2 2 0 00-2-2Zm3 4H3a2 2 0 00-2 2v13a2 2 0 002 2h18a2 2 0 002-2V7a2 2 0 00-2-2ZM3 20V7h18v13H3Zm13-6.5L10 10v7l6-3.5Z": "M18.7 8.7H5.3V7h13.4v1.7zm-1.7-5H7v1.6h10V3.7zm3.3 8.3v6.7c0 1-.7 1.6-1.6 1.6H5.3c-1 0-1.6-.7-1.6-1.6V12c0-1 .7-1.7 1.6-1.7h13.4c1 0 1.6.8 1.6 1.7zm-5 3.3l-5-2.7V18l5-2.7z",
+            /* Library */
+            "M20 2H8a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V4a2 2 0 00-2-2ZM8 16V4h12v12H8Zm-4 4V6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2H4Zm13-10-5-3v6l5-3Z": "M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 12.5v-9l6 4.5-6 4.5z",
+            /* History */
+            "M8.76 1.487a11 11 0 11-7.54 12.706 1 1 0 011.96-.4 9 9 0 0014.254 5.38A9 9 0 0016.79 4.38 9 9 0 004.518 7H7a1 1 0 010 2H1V3a1 1 0 012 0v2.678a11 11 0 015.76-4.192ZM12 6a1 1 0 00-1 1v5.58l.504.288 3.5 2a1 1 0 10.992-1.736L13 11.42V7a1 1 0 00-1-1Z": "M11.9 3.75c-4.55 0-8.23 3.7-8.23 8.25H.92l3.57 3.57.04.13 3.7-3.7H5.5c0-3.54 2.87-6.42 6.42-6.42 3.54 0 6.4 2.88 6.4 6.42s-2.86 6.42-6.4 6.42c-1.78 0-3.38-.73-4.54-1.9l-1.3 1.3c1.5 1.5 3.55 2.43 5.83 2.43 4.58 0 8.28-3.7 8.28-8.25 0-4.56-3.7-8.25-8.26-8.25zM11 8.33v4.6l3.92 2.3.66-1.1-3.2-1.9v-3.9H11z",
+            /* Watch Later */
+            "M12 1C5.925 1 1 5.925 1 12s4.925 11 11 11 11-4.925 11-11S18.075 1 12 1Zm0 2a9 9 0 110 18.001A9 9 0 0112 3Zm0 3a1 1 0 00-1 1v5.565l.485.292 3.33 2a1 1 0 001.03-1.714L13 11.435V7a1 1 0 00-1-1Z": "M12 3.67c-4.58 0-8.33 3.75-8.33 8.33s3.75 8.33 8.33 8.33 8.33-3.75 8.33-8.33S16.58 3.67 12 3.67zm3.5 11.83l-4.33-2.67v-5h1.25v4.34l3.75 2.25-.67 1.08z",
+            /* Playlist */
+            "M16 15.395a.5.5 0 01.762-.426L22.5 18.5l-5.738 3.531a.5.5 0 01-.762-.425v-6.212ZM14 19H4a1 1 0 110-2h10v2Zm6-8a1 1 0 110 2H4a1 1 0 110-2h16Zm0-6a1 1 0 110 2H4a1 1 0 010-2h16Z": "M3.67 8.67h14V11h-14V8.67zm0-4.67h14v2.33h-14V4zm0 9.33H13v2.34H3.67v-2.34zm11.66 0v7l5.84-3.5-5.84-3.5z",
+            /* Liked vidoes */
+            "M9.221 1.795a1 1 0 011.109-.656l1.04.173a4 4 0 013.252 4.784L14 9h4.061a3.664 3.664 0 013.576 2.868A3.68 3.68 0 0121 14.85l.02.087A3.815 3.815 0 0120 18.5v.043l-.01.227a2.82 2.82 0 01-.135.663l-.106.282A3.754 3.754 0 0116.295 22h-3.606l-.392-.007a12.002 12.002 0 01-5.223-1.388l-.343-.189-.27-.154a2.005 2.005 0 00-.863-.26l-.13-.004H3.5a1.5 1.5 0 01-1.5-1.5V12.5A1.5 1.5 0 013.5 11h1.79l.157-.013a1 1 0 00.724-.512l.063-.145 2.987-8.535Zm-1.1 9.196A3 3 0 015.29 13H4v4.998h1.468a4 4 0 011.986.528l.27.155.285.157A10 10 0 0012.69 20h3.606c.754 0 1.424-.483 1.663-1.2l.03-.126a.819.819 0 00.012-.131v-.872l.587-.586c.388-.388.577-.927.523-1.465l-.038-.23-.02-.087-.21-.9.55-.744A1.663 1.663 0 0018.061 11H14a2.002 2.002 0 01-1.956-2.418l.623-2.904a2 2 0 00-1.626-2.392l-.21-.035-2.71 7.741Z": "M3.75 18.75h3v-9h-3v9zm16.5-8.25c0-.83-.68-1.5-1.5-1.5h-4.73l.7-3.43.03-.24c0-.3-.13-.6-.33-.8l-.8-.78L8.7 8.7c-.3.26-.45.64-.45 1.05v7.5c0 .82.67 1.5 1.5 1.5h6.75c.62 0 1.15-.38 1.38-.9l2.27-5.3c.06-.18.1-.36.1-.55v-1.5z",
+            /* Browse channels */
+            "M12 1C5.925 1 1 5.925 1 12s4.925 11 11 11 11-4.925 11-11S18.075 1 12 1Zm0 2a9 9 0 110 18.001A9 9 0 0112 3Zm0 4a1 1 0 00-1 1v3H8a1 1 0 000 2h3v3a1 1 0 002 0v-3h3a1 1 0 000-2h-3V8a1 1 0 00-1-1Z": "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z",
+            /* Trending */
+            "M21 1.5a1 1 0 00-1.555-.832L15 3.63V2.5a1 1 0 00-1.545-.838L7.55 5.5A10 10 0 003 13.884V14a9 9 0 0018 0V1.5Zm-6.445 4.832L19 3.37V14a7.001 7.001 0 01-14 0v-.115a8 8 0 013.64-6.707L13 4.343V5.5a1 1 0 001.555.832ZM9 15a3 3 0 006 0v-5l-4.211 2.106A3.24 3.24 0 009 15Z": "M17.53 11.2c-.23-.3-.5-.56-.76-.82-.65-.6-1.4-1.03-2.03-1.66-1.46-1.46-1.78-3.87-.85-5.72-.9.23-1.75.75-2.45 1.32C8.9 6.4 7.9 10.07 9.1 13.22c.04.1.08.2.08.33 0 .22-.15.42-.35.5-.22.1-.46.04-.64-.12-.06-.05-.1-.1-.15-.17-1.1-1.43-1.28-3.48-.53-5.12C5.87 10 5 12.3 5.12 14.47c.04.5.1 1 .27 1.5.14.6.4 1.2.72 1.73 1.04 1.73 2.87 2.97 4.84 3.22 2.1.27 4.35-.12 5.96-1.6 1.8-1.66 2.45-4.3 1.5-6.6l-.13-.26c-.2-.45-.47-.87-.78-1.25zm-3.1 6.3c-.28.24-.73.5-1.08.6-1.1.38-2.2-.16-2.88-.82 1.2-.28 1.9-1.16 2.1-2.05.17-.8-.14-1.46-.27-2.23-.12-.74-.1-1.37.2-2.06.15.38.35.76.58 1.06.76 1 1.95 1.44 2.2 2.8.04.14.06.28.06.43.03.82-.32 1.72-.92 2.26z",
+            /* Music */
+            "M11 2.766v10.99a4.5 4.5 0 101.994 3.976L13 17.5V9.2l5.485 3.292A1 1 0 0020 11.634V6.966a1 1 0 00-.485-.857l-7-4.2A1 1 0 0011 2.766Zm2 4.102V4.533l5 3v2.335l-5-3ZM8.5 15a2.5 2.5 0 110 5.001A2.5 2.5 0 018.5 15Z": "M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z",
+            /* Gaming */
+            "M15.97 2.615 12 4.998 8.03 2.615a2 2 0 00-2.06 0l-5 3A2 2 0 000 7.33v7.34a2 2 0 00.97 1.715l10 6c.634.38 1.426.38 2.06 0l10-6A1.998 1.998 0 0024 14.67V7.33a2 2 0 00-.97-1.715l-5-3a2 2 0 00-2.06 0ZM12 7.33l5-3 5 3v7.34l-10 6-10-6V7.33l5-3 5 3ZM7 7.5a1 1 0 00-1 1v1.502H4.5a1 1 0 000 2H6V13.5a1 1 0 102 0v-1.498h1.5a1 1 0 000-2H8V8.5a1 1 0 00-1-1Zm11.5 1.502a1.5 1.5 0 100 3 1.5 1.5 0 000-3Zm-4 2a1.5 1.5 0 100 3 1.5 1.5 0 000-3Z": "M22,13V8l-5-3l-5,3l0,0L7,5L2,8v5l10,6L22,13z M9,11H7v2H6v-2H4v-1h2V8h1v2h2V11z M15,13 c-0.55,0-1-0.45-1-1s0.45-1,1-1s1,0.45,1,1S15.55,13,15,13z M18,11c-0.55,0-1-0.45-1-1s0.45-1,1-1s1,0.45,1,1S18.55,11,18,11z",
+            /* News */
+            "M23 17V3H1v14a4 4 0 004 4h14a4 4 0 004-4ZM3 17V5h18v12a2 2 0 01-2 2H5a2 2 0 01-2-2ZM18 7H6a1 1 0 000 2h12a1 1 0 100-2Zm0 4h-3a1 1 0 000 2h3a1 1 0 000-2Zm-7 0H6a1 1 0 00-1 1v4a1 1 0 001 1h5a1 1 0 001-1v-4a1 1 0 00-1-1Zm-4 4v-2h3v2H7Zm11 0h-3a1 1 0 000 2h3a1 1 0 000-2Z": "M11,11v6H7v-6H11 M12,10H6v8h6V10L12,10z M3,3.03V21h14l4-4V3.03 M20,4v11.99L19.99,16H16v3.99L15.99,20H4V4H20z M18,8H6V6 h12V8z M18,15h-5v-2h5V15z M18,12h-5v-2h5V12z",
+            /* Sport */
+            "M17.5 1h-11A1.5 1.5 0 005 2.5V4H2a1 1 0 00-1 1v3a5 5 0 004.669 4.987 7.01 7.01 0 004.72 3.826l-2.926 4.655A1 1 0 008.31 23h7.38a1 1 0 00.847-1.532l-2.927-4.657a7.01 7.01 0 004.72-3.824A5 5 0 0023 8V5a1 1 0 00-1-1h-3V2.5A1.5 1.5 0 0017.5 1ZM7 10V3h10v7a5 5 0 11-10 0ZM3 8V6h2v4c0 .283.017.565.052.845A3 3 0 013 8Zm16 2V6h2v2a3 3 0 01-2.053 2.845c.034-.277.052-.559.053-.845Zm-8.88 11L12 18.008 13.88 21h-3.76Z": "M6.85 7.76V6.18H1v2.88c0 2.35 1.9 4.26 4.26 4.26h1.59v-1.59H5.4a2.81 2.81 0 01-2.81-2.8V7.75h4.26zM17.15 7.76V6.18H23v2.88c0 2.35-1.9 4.26-4.26 4.26h-1.59v-1.59h1.45a2.81 2.81 0 002.81-2.8V7.75h-4.26z M12 17.29a6.87 6.87 0 01-6.87-6.87V3h13.74v7.42c0 3.8-3.07 6.87-6.87 6.87z M12 17.29V3h6.87v7.42c0 3.8-3.07 6.87-6.87 6.87zM12 17.29l4.13 2.38H7.88L12 17.3zM16.13 19.67H7.88v2.38h8.25v-2.38z",
+            /* Settings */
+            "M12.844 1h-1.687a2 2 0 00-1.962 1.616 3 3 0 01-3.92 2.263 2 2 0 00-2.38.891l-.842 1.46a2 2 0 00.417 2.507 3 3 0 010 4.525 2 2 0 00-.417 2.507l.843 1.46a2 2 0 002.38.892 3.001 3.001 0 013.918 2.263A2 2 0 0011.157 23h1.686a2 2 0 001.963-1.615 3.002 3.002 0 013.92-2.263 2 2 0 002.38-.892l.842-1.46a2 2 0 00-.418-2.507 3 3 0 010-4.526 2 2 0 00.418-2.508l-.843-1.46a2 2 0 00-2.38-.891 3 3 0 01-3.919-2.263A2 2 0 0012.844 1Zm-1.767 2.347a6 6 0 00.08-.347h1.687a4.98 4.98 0 002.407 3.37 4.98 4.98 0 004.122.4l.843 1.46A4.98 4.98 0 0018.5 12a4.98 4.98 0 001.716 3.77l-.843 1.46a4.98 4.98 0 00-4.123.4A4.979 4.979 0 0012.843 21h-1.686a4.98 4.98 0 00-2.408-3.371 4.999 4.999 0 00-4.12-.399l-.844-1.46A4.979 4.979 0 005.5 12a4.98 4.98 0 00-1.715-3.77l.842-1.459a4.98 4.98 0 004.123-.399 4.981 4.981 0 002.327-3.025ZM16 12a4 4 0 11-7.999 0 4 4 0 018 0Zm-4 2a2 2 0 100-4 2 2 0 000 4Z": "M19.43 12.98c.04-.32.07-.64.07-.98s-.03-.66-.07-.98l2.1-1.65c.2-.15.25-.42.13-.64l-2-3.46c-.12-.22-.4-.3-.6-.22l-2.5 1c-.52-.4-1.08-.73-1.7-.98l-.37-2.65c-.06-.24-.27-.42-.5-.42h-4c-.27 0-.48.18-.5.42l-.4 2.65c-.6.25-1.17.6-1.7.98l-2.48-1c-.23-.1-.5 0-.6.22l-2 3.46c-.14.22-.08.5.1.64l2.12 1.65c-.04.32-.07.65-.07.98s.02.66.06.98l-2.1 1.65c-.2.15-.25.42-.13.64l2 3.46c.12.22.4.3.6.22l2.5-1c.52.4 1.08.73 1.7.98l.37 2.65c.04.24.25.42.5.42h4c.25 0 .46-.18.5-.42l.37-2.65c.6-.25 1.17-.6 1.7-.98l2.48 1c.23.1.5 0 .6-.22l2-3.46c.13-.22.08-.5-.1-.64l-2.12-1.65zM12 15.5c-1.93 0-3.5-1.57-3.5-3.5s1.57-3.5 3.5-3.5 3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5z",
+            /* Report histroy */
+            "m4 2.999-.146.073A1.55 1.55 0 003 4.454v16.545a1 1 0 102 0v-6.491a7.26 7.26 0 016.248.115l.752.376a8.94 8.94 0 008 0l.145-.073c.524-.262.855-.797.855-1.382V4.458a1.21 1.21 0 00-1.752-1.083 7.26 7.26 0 01-6.496 0L12 2.999a8.94 8.94 0 00-8 0Zm7.105 1.79v-.002l.752.376A9.26 9.26 0 0019 5.641v7.62a6.95 6.95 0 01-6.105-.052l-.752-.376A9.261 9.261 0 005 12.355v-7.62a6.94 6.94 0 016.105.054Z": "M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z",
+            /* Help */
+            "M12 1C5.925 1 1 5.925 1 12s4.925 11 11 11 11-4.925 11-11S18.075 1 12 1Zm0 2a9 9 0 110 18.001A9 9 0 0112 3Zm.5 3h-.483a3.45 3.45 0 00-3.089 1.909l-.323.644a1 1 0 001.79.894l.322-.643a1.46 1.46 0 011.3-.804h.483a1.5 1.5 0 01.153 2.992l-.306.016A1.5 1.5 0 0011 12.5v1a1 1 0 002 0v-.535A3.5 3.5 0 0012.5 6Zm-.5 9.75a1.25 1.25 0 100 2.5 1.25 1.25 0 000-2.5Z": "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z",
+            /* Send feedback */
+            "M19 2H5a4 4 0 00-4 4v10a4 4 0 004 4h2v1.604a1.41 1.41 0 002.095 1.232L14.2 20H19a4 4 0 004-4V6a4 4 0 00-4-4ZM5 4h14a2 2 0 012 2v10a2 2 0 01-2 2h-5.318l-.453.252L9 20.6V18H5a2 2 0 01-2-2V6a2 2 0 012-2Zm7 2a1 1 0 00-1 1v4.5a1 1 0 002 0V7a1 1 0 00-1-1Zm0 7.75a1.25 1.25 0 100 2.5 1.25 1.25 0 000-2.5Z": "M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 12h-2v-2h2v2zm0-4h-2V6h2v4z",
+            /* Your videos */
+            "M21 3H3a2 2 0 00-2 2v14a2 2 0 002 2h18a2 2 0 002-2V5a2 2 0 00-2-2ZM3 19V5h18v14H3Zm13-7L9.5 8v8l6.5-4Z": "M18.45,3.75H5.55a1.81,1.81,0,0,0-1.8,1.8v12.8a1.8,1.8,0,0,0,1.7,1.9h12.9a1.8,1.8,0,0,0,1.9-1.69v-13A1.8,1.8,0,0,0,18.45,3.75Zm-.1,14.6H5.55V5.55h12.8Zm-3.2-6.1-5,3.2V9.05Z",
+            /* Learning */
+            "M16 18a2 2 0 01-2 2h-4a2 2 0 01-2-2v-1.07a8 8 0 118 0V18Zm-1.002-2.802a6 6 0 10-5.997 0l.999.578V18h4v-2.224l.998-.578Zm-1.584 7.216A2 2 0 0014 21h-4a2 2 0 003.414 1.414Z": "M18.45,8.45a8,8,0,0,1-4,6.92V17H12.62V10.09a1.21,1.21,0,1,0-1.28-1.36h0V17H9.59V8.73h0A1.2,1.2,0,0,0,8.38,7.68a1.21,1.21,0,0,0-.1,2.41V17H6.45V15.37a8,8,0,1,1,12-6.92Zm-12,11H8.73a2,2,0,0,0,3.44,0h2.28V18h-8Z",
+            /* Fashion */
+            "M11.545 2.782a3.25 3.25 0 00-2.613 2.145 1 1 0 101.888.66 1.25 1.25 0 011.005-.825A1.251 1.251 0 1112 7.25a1 1 0 00-1 1v2.214l-7.56 5.04C.973 17.15 2.138 21 5.106 21h14.38c3.02 0 4.147-3.957 1.582-5.55L13 10.444V9.092a3.25 3.25 0 00-1.455-6.31ZM4.55 17.168l7.468-4.98 7.994 4.962c.855.53.478 1.85-.528 1.85H5.104c-.99 0-1.377-1.283-.554-1.832Z": "M22.71,13.44,13.37,8.05h0V6.26h-.69V5.72A2.45,2.45,0,1,0,9.55,3.37h1.36a1.09,1.09,0,1,1,2.18,0A1.18,1.18,0,0,1,12,4.48l-.68,0V6.26h-.69V8.05L1.29,13.44a.5.5,0,0,0,.26.94H7.28v7.13h.64v1.58H9.29V21.51h1.37v1.58H12V21.51H13.4v1.58h1.38V21.51h.54V19.43h1.79v-5h5.34A.5.5,0,0,0,22.71,13.44ZM15.32,13H4.76L12,8.83,19.24,13Z",
+            /* Hamburger */
+            "M20 5H4a1 1 0 000 2h16a1 1 0 100-2Zm0 6H4a1 1 0 000 2h16a1 1 0 000-2Zm0 6H4a1 1 0 000 2h16a1 1 0 000-2Z": "M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z",
+            /* Search Icon */
+            "M11 2a9 9 0 105.641 16.01.966.966 0 00.152.197l3.5 3.5a1 1 0 101.414-1.414l-3.5-3.5a1 1 0 00-.197-.153A8.96 8.96 0 0020 11a9 9 0 00-9-9Zm0 2a7 7 0 110 14 7 7 0 010-14Z": "M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z",
+            /* Bell */
+            "M16 19a4 4 0 11-8 0H4.765C3.21 19 2.25 17.304 3.05 15.97l1.806-3.01A1 1 0 005 12.446V8a7 7 0 0114 0v4.446c0 .181.05.36.142.515l1.807 3.01c.8 1.333-.161 3.029-1.716 3.029H16ZM12 3a5 5 0 00-5 5v4.446a3 3 0 01-.428 1.543L4.765 17h14.468l-1.805-3.01A3 3 0 0117 12.445V8a5 5 0 00-5-5Zm-2 16a2 2 0 104 0h-4Z": "M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z",
+            /* Your channel */
+            "M4 2a2 2 0 00-2 2v16a2 2 0 002 2h16a2 2 0 002-2V4a2 2 0 00-2-2H4Zm8 10.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7Zm-6.467 5.821A7.001 7.001 0 0118.928 20H5.072a7 7 0 01.461-1.679Z": "M3 5v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2H5c-1.11 0-2 .9-2 2zm12 4c0 1.66-1.34 3-3 3s-3-1.34-3-3 1.34-3 3-3 3 1.34 3 3zm-9 8c0-2 4-3.1 6-3.1s6 1.1 6 3.1v1H6v-1z",
+            "M20 2H4a2 2 0 00-2 2v16a2 2 0 002 2h16a2 2 0 002-2V4a2 2 0 00-2-2ZM4 20V4h16v16h-1.293a7 7 0 00-13.414 0H4Zm8-14a4 4 0 100 8 4 4 0 000-8Zm0 2a2 2 0 110 4 2 2 0 010-4Zm-.1 9.001h-.002A5 5 0 0116.581 20H7.417a5 5 0 014.483-2.999Z": "M3 5v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2H5c-1.11 0-2 .9-2 2zm12 4c0 1.66-1.34 3-3 3s-3-1.34-3-3 1.34-3 3-3 3 1.34 3 3zm-9 8c0-2 4-3.1 6-3.1s6 1.1 6 3.1v1H6v-1z",
+            /* Switch account */
+            "M20 2H8a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V4a2 2 0 00-2-2Zm-6 2.5a2.5 2.5 0 110 5 2.5 2.5 0 010-5ZM4 20V5a2 2 0 00-2 2v13a2 2 0 002 2h13a2 2 0 002-2H4Zm10-9a5.5 5.5 0 015.477 5H8.522A5.5 5.5 0 0114 11Z": "M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H8c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h12zm-3 5c0-1.66-1.34-3-3-3s-3 1.34-3 3 1.34 3 3 3 3-1.34 3-3zm-9 8v1h12v-1c0-2-4-3.1-6-3.1S8 13 8 15z",
+            "M20 2H8a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V4a2 2 0 00-2-2ZM8 16V4h12v12h-.365a.999.999 0 00-.059-.216 6 6 0 00-11.155.008 1 1 0 00-.058.208H8Zm6-11a3 3 0 100 6 3 3 0 000-6ZM4 20h15a2 2 0 01-2 2H4a2 2 0 01-2-2V7a2 2 0 012-2v15ZM14 7a1 1 0 110 2 1 1 0 010-2Zm-.003 7a4 4 0 013.467 2h-6.927a4 4 0 013.46-2Z": "M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H8c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h12zm-3 5c0-1.66-1.34-3-3-3s-3 1.34-3 3 1.34 3 3 3 3-1.34 3-3zm-9 8v1h12v-1c0-2-4-3.1-6-3.1S8 13 8 15z",
+            /* Sign out */
+            "M19 2a2 2 0 012 2v16a2 2 0 01-2 2H9a1 1 0 010-2h10V4H9a1 1 0 010-2h10ZM9.293 7.293a1 1 0 000 1.414L11.586 11H4a1 1 0 000 2h7.586l-2.293 2.293a1 1 0 101.414 1.414L15.414 12l-4.707-4.707a1 1 0 00-1.414 0Z": "M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z",
+            /* Purchases and memberships */
+            "M12 1C5.925 1 1 5.925 1 12s4.925 11 11 11 11-4.925 11-11S18.075 1 12 1Zm0 3.5a1 1 0 011 1v1.614a5 5 0 011.946.949c.08.064.157.131.232.202l.017.017.012.01L14.5 9l.707-.707a1 1 0 01-1.408 1.42l-.01-.01-.005-.004a3.001 3.001 0 00-.468-.331A2.67 2.67 0 0012 9c-.586 0-.973.153-1.19.326-.196.156-.31.366-.31.674 0 .185.041.271.07.315.07.09.155.158.258.205.356.19.874.295 1.614.44l.039.008c.642.125 1.483.291 2.154.673a2.7 2.7 0 01.978.915c.262.422.387.909.387 1.444 0 1.524-1.243 2.618-3 2.918V18.5a1 1 0 01-2 0v-1.576c-.932-.15-1.61-.505-2.088-.915a3.2 3.2 0 01-.648-.753 2.5 2.5 0 01-.203-.413l-.009-.024v-.002L9 14.5l-.948.316a1 1 0 011.886-.662c.07.13.162.242.275.337.24.206.754.509 1.787.509 1.733 0 2-.8 2-1 0-.215-.047-.326-.086-.389a.7.7 0 00-.268-.232c-.346-.197-.86-.313-1.588-.456l-.109-.022c-.621-.121-1.421-.276-2.058-.614a2.7 2.7 0 01-.989-.87C8.63 11.005 8.5 10.525 8.5 10c0-.91.385-1.7 1.065-2.24A3.5 3.5 0 0111 7.104V5.5a1 1 0 011-1Z": "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1.41 16.09V20h-2.67v-1.93c-1.71-.36-3.16-1.46-3.27-3.4h1.96c.1 1.05.82 1.87 2.65 1.87 1.96 0 2.4-.98 2.4-1.59 0-.83-.44-1.61-2.67-2.14-2.48-.6-4.18-1.62-4.18-3.67 0-1.72 1.39-2.84 3.11-3.21V4h2.67v1.95c1.86.45 2.79 1.86 2.85 3.39H14.3c-.05-1.11-.64-1.87-2.22-1.87-1.5 0-2.4.68-2.4 1.64 0 .84.65 1.39 2.67 1.91s4.18 1.39 4.18 3.91c-.01 1.83-1.38 2.83-3.12 3.16z",
+            "M12 1C5.925 1 1 5.925 1 12s4.925 11 11 11 11-4.925 11-11S18.075 1 12 1Zm0 2a9 9 0 110 18.001A9 9 0 0112 3Zm0 2a1 1 0 00-1 1v1.104a3.5 3.5 0 00-1.435.656C8.886 8.3 8.5 9.09 8.5 10c0 .525.13 1.005.402 1.417.251.368.591.667.989.869.638.339 1.437.495 2.058.615l.109.022c.728.143 1.242.259 1.588.456.107.053.2.133.268.232.039.063.086.174.086.389 0 .2-.267 1-2 1-1.033 0-1.547-.303-1.788-.509a1.199 1.199 0 01-.274-.337 1 1 0 00-1.886.662L9 14.5l-.948.317.001.002.008.024c.055.143.123.281.203.413.175.283.394.537.648.753.478.41 1.156.765 2.088.915V18a1 1 0 002 0v-1.082c1.757-.299 3-1.394 3-2.918 0-.534-.125-1.022-.387-1.444a2.7 2.7 0 00-.978-.915c-.671-.383-1.512-.548-2.153-.673l-.04-.008c-.74-.145-1.258-.251-1.614-.439a.699.699 0 01-.258-.206c-.029-.045-.07-.13-.07-.315 0-.308.114-.518.31-.674C11.027 9.153 11.414 9 12 9c.463.006.917.133 1.316.368.167.095.323.206.468.331l.005.004.01.01a1 1 0 001.408-1.42L14.5 9l.706-.708-.011-.011-.017-.016-.054-.05A5 5 0 0013 7.115V6a1 1 0 00-1-1Z": "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1.41 16.09V20h-2.67v-1.93c-1.71-.36-3.16-1.46-3.27-3.4h1.96c.1 1.05.82 1.87 2.65 1.87 1.96 0 2.4-.98 2.4-1.59 0-.83-.44-1.61-2.67-2.14-2.48-.6-4.18-1.62-4.18-3.67 0-1.72 1.39-2.84 3.11-3.21V4h2.67v1.95c1.86.45 2.79 1.86 2.85 3.39H14.3c-.05-1.11-.64-1.87-2.22-1.87-1.5 0-2.4.68-2.4 1.64 0 .84.65 1.39 2.67 1.91s4.18 1.39 4.18 3.91c-.01 1.83-1.38 2.83-3.12 3.16z",
+            /* Your data in Youtube */
+            "M21 4.3 12 1 3 4.3v10.555a6 6 0 003.364 5.39L12 23l5.636-2.755A6 6 0 0021 14.855V4.3ZM5 5.697l7-2.567 7 2.567v9.157a3.999 3.999 0 01-1.36 3.003 7 7 0 00-11.282-.001A4 4 0 015 14.854V5.697ZM12 6a4 4 0 100 8 4 4 0 000-8Zm0 2a2 2 0 110 4 2 2 0 010-4Zm0 9a5 5 0 013.896 1.868L12 20.772 8.104 18.87A5.001 5.001 0 0112 17Z": "M12 1l9 4v6c0 5.5-3.8 10.7-9 12-5.2-1.3-9-6.5-9-12V5l9-4zM7.7 15.1A5.3 5.3 0 0 1 12 6.7a5.3 5.3 0 0 1 4.3 8.4c-.6-1.1-3-1.7-4.3-1.7-1.3 0-3.7.6-4.3 1.7zM12 8.3a2.2 2.2 0 0 0-2.2 2.2c0 1.2 1 2.2 2.2 2.2a2.2 2.2 0 0 0 2.2-2.2c0-1.2-1-2.2-2.2-2.2zm0-2.6A6.3 6.3 0 0 0 5.7 12a6.3 6.3 0 0 0 6.3 6.3 6.3 6.3 0 0 0 6.3-6.3A6.3 6.3 0 0 0 12 5.7z",
+            /* Appearnace: theme */
+            "M23.052 16.472c.38-.854-.678-1.55-1.539-1.186a9 9 0 01-11.802-11.8c.365-.86-.332-1.92-1.186-1.54A11 11 0 002 12c0 6.075 4.925 11 11 11 4.482 0 8.338-2.682 10.052-6.528Z": "M8.49,3.51,12,0l3.51,3.51h5v5L24,12l-3.51,3.51v5h-5L12,24,8.49,20.49h-5v-5L0,12,3.51,8.49v-5Zm3.24,14.35A6,6,0,0,0,17.86,12a6,6,0,0,0-6.13-5.84A9.11,9.11,0,0,0,9,6.8,7.37,7.37,0,0,1,11.3,12a6.66,6.66,0,0,1-2.56,5.1A8.92,8.92,0,0,0,11.73,17.86Z",
+            "M21.861 14.006a8 8 0 01-10.87-10.87c.452-.816-.101-1.976-1-1.721C5.379 2.724 2 6.965 2 11.998c0 6.075 4.925 11 11 11 5.032 0 9.275-3.38 10.584-7.992.255-.9-.905-1.451-1.723-1Zm-1.137 2.616A9 9 0 118.376 4.275 10 10 0 008 6.998c0 5.522 4.477 10 10 10 .943 0 1.857-.131 2.724-.376Z": "M8.49,3.51,12,0l3.51,3.51h5v5L24,12l-3.51,3.51v5h-5L12,24,8.49,20.49h-5v-5L0,12,3.51,8.49v-5Zm3.24,14.35A6,6,0,0,0,17.86,12a6,6,0,0,0-6.13-5.84A9.11,9.11,0,0,0,9,6.8,7.37,7.37,0,0,1,11.3,12a6.66,6.66,0,0,1-2.56,5.1A8.92,8.92,0,0,0,11.73,17.86Z",
+            "M12.335 1.005c.873.027 1.123 1.161.559 1.828a8 8 0 007.457 13.053c.861-.148 1.712.643 1.29 1.409A10.993 10.993 0 0112 23C5.925 23 1 18.075 1 12S5.925 1 12 1c.112 0 .224.002.335.005Z": "M8.49,3.51,12,0l3.51,3.51h5v5L24,12l-3.51,3.51v5h-5L12,24,8.49,20.49h-5v-5L0,12,3.51,8.49v-5Zm3.24,14.35A6,6,0,0,0,17.86,12a6,6,0,0,0-6.13-5.84A9.11,9.11,0,0,0,9,6.8,7.37,7.37,0,0,1,11.3,12a6.66,6.66,0,0,1-2.56,5.1A8.92,8.92,0,0,0,11.73,17.86Z",
+            "M12.335 1.005c.873.027 1.123 1.161.559 1.828l-.216.266a8 8 0 007.673 12.787c.861-.148 1.712.643 1.29 1.409l-.18.315A10.99 10.99 0 0112 23C5.925 23 1 18.075 1 12S5.925 1 12 1c.112 0 .224.002.335.005Zm-2.092 2.167A9 9 0 0012 21a8.97 8.97 0 006.71-3.008C13.323 17.84 9 13.426 9 8c0-1.75.452-3.396 1.243-4.828Z": "M8.49,3.51,12,0l3.51,3.51h5v5L24,12l-3.51,3.51v5h-5L12,24,8.49,20.49h-5v-5L0,12,3.51,8.49v-5Zm3.24,14.35A6,6,0,0,0,17.86,12a6,6,0,0,0-6.13-5.84A9.11,9.11,0,0,0,9,6.8,7.37,7.37,0,0,1,11.3,12a6.66,6.66,0,0,1-2.56,5.1A8.92,8.92,0,0,0,11.73,17.86Z",
+            /* Language */
+            "M10 2.5a1 1 0 00-2 0V4H2a1 1 0 000 2h9.925c-.204 1.334-.833 2.627-1.975 4.15-.287.382-.603.777-.95 1.184-.328-.385-.645-.78-.95-1.184C7.478 9.387 7.035 8.682 6.709 8h-2.17c.415 1.125 1.06 2.216 1.911 3.35.361.48.763.977 1.206 1.49-1.196 1.285-2.645 2.735-4.363 4.453a1 1 0 101.414 1.414l.057-.057C6.38 17.036 7.795 15.619 9 14.33c.748.8 1.577 1.65 2.485 2.565l.846-1.99a105.74 105.74 0 01-1.987-2.066c.443-.512.845-1.008 1.206-1.489 1.342-1.79 2.175-3.474 2.393-5.35H16a1 1 0 100-2h-6V2.5Zm6.33 8.109-4.25 10a1 1 0 101.84.782L14.937 19h5.126l1.017 2.391a1 1 0 101.84-.782l-4.25-10a1 1 0 00-.92-.609h-.5a1 1 0 00-.92.609Zm1.17 2.36L19.213 17h-3.426l1.713-4.031Z": "M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z",
+            /* Location */
+            "M12 1C5.925 1 1 5.925 1 12s4.925 11 11 11 11-4.925 11-11S18.075 1 12 1Zm0 2.007c.048.021.153.081.315.248.302.313.667.872 1.016 1.725.611 1.494 1.053 3.597 1.149 6.02H9.519c.097-2.423.539-4.526 1.15-6.021.349-.852.714-1.411 1.016-1.724.162-.167.267-.228.315-.248Zm-2.835.45C8.248 5.277 7.632 7.96 7.52 11H3.057a9.01 9.01 0 016.108-7.543Zm5.669 0A9.01 9.01 0 0120.943 11H16.48c-.112-3.04-.729-5.723-1.646-7.543ZM9.52 13h4.961c-.097 2.423-.539 4.526-1.15 6.02-.349.853-.714 1.412-1.016 1.725-.162.167-.267.228-.315.248-.048-.021-.153-.081-.315-.248-.302-.313-.667-.872-1.016-1.725-.611-1.494-1.053-3.597-1.149-6.02Zm-6.463 0H7.52c.112 3.039.729 5.722 1.645 7.542A9 9 0 013.057 13Zm13.423 0h4.464a9.001 9.001 0 01-6.11 7.542c.916-1.82 1.534-4.502 1.646-7.542Z": "M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95c-.32-1.25-.78-2.45-1.38-3.56 1.84.63 3.37 1.91 4.33 3.56zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56-1.84-.63-3.37-1.9-4.33-3.56zm2.95-8H5.08c.96-1.66 2.49-2.93 4.33-3.56C8.81 5.55 8.35 6.75 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95c-.96 1.65-2.49 2.93-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z",
+            /* Keyboard shortcut */
+            "M3 4a2 2 0 00-2 2v12a2 2 0 002 2h18a2 2 0 002-2V6a2 2 0 00-2-2H3Zm2.5 4h1a.5.5 0 01.5.5v1a.5.5 0 01-.5.5h-1a.5.5 0 01-.5-.5v-1a.5.5 0 01.5-.5Zm2.5.5a.5.5 0 01.5-.5h1a.5.5 0 01.5.5v1a.5.5 0 01-.5.5h-1a.5.5 0 01-.5-.5v-1Zm3.5-.5h1a.5.5 0 01.5.5v1a.5.5 0 01-.5.5h-1a.5.5 0 01-.5-.5v-1a.5.5 0 01.5-.5Zm2.5.5a.5.5 0 01.5-.5h1a.5.5 0 01.5.5v1a.5.5 0 01-.5.5h-1a.5.5 0 01-.5-.5v-1Zm3.5-.5h1a.5.5 0 01.5.5v1a.5.5 0 01-.5.5h-1a.5.5 0 01-.5-.5v-1a.5.5 0 01.5-.5ZM5 11.5a.5.5 0 01.5-.5h1a.5.5 0 01.5.5v1a.5.5 0 01-.5.5h-1a.5.5 0 01-.5-.5v-1Zm3.5-.5h1a.5.5 0 01.5.5v1a.5.5 0 01-.5.5h-1a.5.5 0 01-.5-.5v-1a.5.5 0 01.5-.5Zm2.5.5a.5.5 0 01.5-.5h1a.5.5 0 01.5.5v1a.5.5 0 01-.5.5h-1a.5.5 0 01-.5-.5v-1Zm3.5-.5h1a.5.5 0 01.5.5v1a.5.5 0 01-.5.5h-1a.5.5 0 01-.5-.5v-1a.5.5 0 01.5-.5Zm2.5.5a.5.5 0 01.5-.5h1a.5.5 0 01.5.5v1a.5.5 0 01-.5.5h-1a.5.5 0 01-.5-.5v-1ZM8.5 14h7a.5.5 0 01.5.5v1a.5.5 0 01-.5.5h-7a.5.5 0 01-.5-.5v-1a.5.5 0 01.5-.5Z": "M20 5H4c-1.1 0-1.99.9-1.99 2L2 17c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-9 3h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zm-1 2H5v-2h2v2zm0-3H5V8h2v2zm9 7H8v-2h8v2zm0-4h-2v-2h2v2zm0-3h-2V8h2v2zm3 3h-2v-2h2v2zm0-3h-2V8h2v2z",
+            "M21 4H3a2 2 0 00-2 2v12a2 2 0 002 2h18a2 2 0 002-2V6a2 2 0 00-2-2ZM3 18V6h18v12H3ZM6.5 8h-1a.5.5 0 00-.5.5v1a.5.5 0 00.5.5h1a.5.5 0 00.5-.5v-1a.5.5 0 00-.5-.5Zm3 0h-1a.5.5 0 00-.5.5v1a.5.5 0 00.5.5h1a.5.5 0 00.5-.5v-1a.5.5 0 00-.5-.5Zm3 0h-1a.5.5 0 00-.5.5v1a.5.5 0 00.5.5h1a.5.5 0 00.5-.5v-1a.5.5 0 00-.5-.5Zm3 0h-1a.5.5 0 00-.5.5v1a.5.5 0 00.5.5h1a.5.5 0 00.5-.5v-1a.5.5 0 00-.5-.5Zm3 0h-1a.5.5 0 00-.5.5v1a.5.5 0 00.5.5h1a.5.5 0 00.5-.5v-1a.5.5 0 00-.5-.5Zm-12 3h-1a.5.5 0 00-.5.5v1a.5.5 0 00.5.5h1a.5.5 0 00.5-.5v-1a.5.5 0 00-.5-.5Zm3 0h-1a.5.5 0 00-.5.5v1a.5.5 0 00.5.5h1a.5.5 0 00.5-.5v-1a.5.5 0 00-.5-.5Zm3 0h-1a.5.5 0 00-.5.5v1a.5.5 0 00.5.5h1a.5.5 0 00.5-.5v-1a.5.5 0 00-.5-.5Zm3 0h-1a.5.5 0 00-.5.5v1a.5.5 0 00.5.5h1a.5.5 0 00.5-.5v-1a.5.5 0 00-.5-.5Zm3 0h-1a.5.5 0 00-.5.5v1a.5.5 0 00.5.5h1a.5.5 0 00.5-.5v-1a.5.5 0 00-.5-.5Zm-3 3h-7a.5.5 0 00-.5.5v1a.5.5 0 00.5.5h7a.5.5 0 00.5-.5v-1a.5.5 0 00-.5-.5Z": "M20 5H4c-1.1 0-1.99.9-1.99 2L2 17c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-9 3h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zm-1 2H5v-2h2v2zm0-3H5V8h2v2zm9 7H8v-2h8v2zm0-4h-2v-2h2v2zm0-3h-2V8h2v2zm3 3h-2v-2h2v2zm0-3h-2V8h2v2z",
+            /* Add account */
+            "M12 2a5 5 0 100 10 5 5 0 000-10Zm0 2a3 3 0 110 6 3 3 0 010-6Zm0 9a8 8 0 00-8 8 1 1 0 102 0 6 6 0 019.315-5H16v-1.926A8 8 0 0012 13Zm7 2a1 1 0 00-1 1v2h-2a1 1 0 000 2h2v2a1 1 0 002 0v-2h2a1 1 0 000-2h-2v-2a1 1 0 00-1-1Z": "M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z",
+            /* Clear history */
+            "M19 3h-4V2a1 1 0 00-1-1h-4a1 1 0 00-1 1v1H5a2 2 0 00-2 2h18a2 2 0 00-2-2ZM6 19V7H4v12a4 4 0 004 4h8a4 4 0 004-4V7h-2v12a2 2 0 01-2 2H8a2 2 0 01-2-2Zm4-11a1 1 0 00-1 1v8a1 1 0 102 0V9a1 1 0 00-1-1Zm4 0a1 1 0 00-1 1v8a1 1 0 002 0V9a1 1 0 00-1-1Z": "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z",
+            /* Pause watch history */
+            "M12 1C5.925 1 1 5.925 1 12s4.925 11 11 11 11-4.925 11-11S18.075 1 12 1ZM9.5 8h.5a1 1 0 011 1v6a1 1 0 01-1 1h-.5a1 1 0 01-1-1V9a1 1 0 011-1ZM14 8h.5a1 1 0 011 1v6a1 1 0 01-1 1H14a1 1 0 01-1-1V9a1 1 0 011-1Z": "M9 16h2V8H9v8zm3-14C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm1-4h2V8h-2v8z",
+            /* Share */
+            "M10 3.158V7.51c-5.428.223-8.27 3.75-8.875 11.199-.04.487-.07.975-.09 1.464l-.014.395c-.014.473.578.684.88.32.302-.368.61-.73.925-1.086l.244-.273c1.79-1.967 3-2.677 4.93-2.917a18.011 18.011 0 012-.112v4.346a1 1 0 001.646.763l9.805-8.297 1.55-1.31-1.55-1.31-9.805-8.297A1 1 0 0010 3.158Zm2 6.27v.002-4.116l7.904 6.688L12 18.689v-4.212l-2.023.024c-1.935.022-3.587.17-5.197 1.024a9 9 0 00-1.348.893c.355-1.947.916-3.39 1.63-4.425 1.062-1.541 2.607-2.385 5.02-2.485L12 9.428Z": "M14 9V3L22 12L14 21V15C8.44 15 4.78 17.03 2 21C3.11 15.33 6.22 10.13 14 9Z",
+            /* Download */
+            "M12 2a1 1 0 00-1 1v11.586l-4.293-4.293a1 1 0 10-1.414 1.414L12 18.414l6.707-6.707a1 1 0 10-1.414-1.414L13 14.586V3a1 1 0 00-1-1Zm7 18H5a1 1 0 000 2h14a1 1 0 000-2Z": "M16 13h-3V3h-2v10H8l4 4 4-4zM4 19v2h16v-2H4z",
+            /* Save */
+            "M19 2H5a2 2 0 00-2 2v16.887c0 1.266 1.382 2.048 2.469 1.399L12 18.366l6.531 3.919c1.087.652 2.469-.131 2.469-1.397V4a2 2 0 00-2-2Z": "M14 10H2v2h12v-2zm0-4H2v2h12V6zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM2 16h8v-2H2v2z",
+            "M19 2H5a2 2 0 00-2 2v16.887c0 1.266 1.382 2.048 2.469 1.399L12 18.366l6.531 3.919c1.087.652 2.469-.131 2.469-1.397V4a2 2 0 00-2-2ZM5 20.233V4h14v16.233l-6.485-3.89-.515-.309-.515.309L5 20.233Z": "M14 10H2v2h12v-2zm0-4H2v2h12V6zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM2 16h8v-2H2v2z",
+            "M19 15a1 1 0 011 1v2h2a1 1 0 110 2h-2v2a1 1 0 11-2 0v-2h-2a1 1 0 110-2h2v-2a1 1 0 011-1Zm-6 4H4a1 1 0 110-2h9v2Zm7-8a1 1 0 110 2H4a1 1 0 110-2h16Zm0-6a1 1 0 110 2H4a1 1 0 010-2h16Z": "M14 10H2v2h12v-2zm0-4H2v2h12V6zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM2 16h8v-2H2v2z",
+            /* 3 dots vertical */
+            "M12 4a2 2 0 100 4 2 2 0 000-4Zm0 6a2 2 0 100 4 2 2 0 000-4Zm0 6a2 2 0 100 4 2 2 0 000-4Z": "M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z",
+            /* 3 dots horizontal */
+            "M6 10a2 2 0 100 4 2 2 0 000-4Zm6 0a2 2 0 100 4 2 2 0 000-4Zm6 0a2 2 0 100 4 2 2 0 000-4Z": "M3,12a2,2 0 1,0 4,0a2,2 0 1,0 -4,0 M10,12a2,2 0 1,0 4,0a2,2 0 1,0 -4,0 M17,12a2,2 0 1,0 4,0a2,2 0 1,0 -4,0",
+            /* Dislike */
+            "m11.31 2 .392.007c1.824.06 3.61.534 5.223 1.388l.343.189.27.154c.264.152.56.24.863.26l.13.004H20.5a1.5 1.5 0 011.5 1.5V11.5a1.5 1.5 0 01-1.5 1.5h-1.79l-.158.013a1 1 0 00-.723.512l-.064.145-2.987 8.535a1 1 0 01-1.109.656l-1.04-.174a4 4 0 01-3.251-4.783L10 15H5.938a3.664 3.664 0 01-3.576-2.868A3.682 3.682 0 013 9.15l-.02-.088A3.816 3.816 0 014 5.5v-.043l.008-.227a2.86 2.86 0 01.136-.664l.107-.28A3.754 3.754 0 017.705 2h3.605ZM7.705 4c-.755 0-1.425.483-1.663 1.2l-.032.126a.818.818 0 00-.01.131v.872l-.587.586a1.816 1.816 0 00-.524 1.465l.038.23.02.087.21.9-.55.744a1.686 1.686 0 00-.321 1.18l.029.177c.17.76.844 1.302 1.623 1.302H10a2.002 2.002 0 011.956 2.419l-.623 2.904-.034.208a2.002 2.002 0 001.454 2.139l.206.045.21.035 2.708-7.741A3.001 3.001 0 0118.71 11H20V6.002h-1.47c-.696 0-1.38-.183-1.985-.528l-.27-.155-.285-.157A10.002 10.002 0 0011.31 4H7.705Z": "M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v1.91l.01.01L1 14c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z",
+            /* Clip */
+            "m13.414 12.001 8.485-8.485a2 2 0 00-2.828.001L12 10.587 9.444 8.033A4 4 0 108.03 9.447L10.586 12l-2.554 2.555a4 4 0 101.414 1.414L12 13.416l7.07 7.071a2 2 0 002.829 0l-8.485-8.486ZM8 6.001a2 2 0 11-4 0 2 2 0 014 0Zm14 11.6V6.404l-5.598 5.598 5.598 5.6Zm-14 .4a2 2 0 11-4 0 2 2 0 014 0Z": "M9.64 7.64c.23-.5.36-1.05.36-1.64 0-2.21-1.79-4-4-4S2 3.79 2 6s1.79 4 4 4c.59 0 1.14-.13 1.64-.36L10 12l-2.36 2.36C7.14 14.13 6.59 14 6 14c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4c0-.59-.13-1.14-.36-1.64L12 14l7 7h3v-1L9.64 7.64zM6 8c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm0 12c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm6-7.5c-.28 0-.5-.22-.5-.5s.22-.5.5-.5.5.22.5.5-.22.5-.5.5zM19 3l-6 6 2 2 7-7V3z",
+            "M6 2.002a4 4 0 102.03 7.445L10.586 12l-2.554 2.555a4 4 0 101.414 1.414L12 13.416l7.07 7.071a2 2 0 002.829 0L9.446 8.032A4 4 0 006 2.002Zm8.826 8.588 7.073-7.074a2 2 0 00-2.828 0l-5.66 5.66 1.415 1.414ZM8 6a2 2 0 11-4 0 2 2 0 014 0Zm0 12a2 2 0 11-4 0 2 2 0 014 0Z": "M9.64 7.64c.23-.5.36-1.05.36-1.64 0-2.21-1.79-4-4-4S2 3.79 2 6s1.79 4 4 4c.59 0 1.14-.13 1.64-.36L10 12l-2.36 2.36C7.14 14.13 6.59 14 6 14c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4c0-.59-.13-1.14-.36-1.64L12 14l7 7h3v-1L9.64 7.64zM6 8c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm0 12c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm6-7.5c-.28 0-.5-.22-.5-.5s.22-.5.5-.5.5.22.5.5-.22.5-.5.5zM19 3l-6 6 2 2 7-7V3z",
+            /* Thanks */
+            "M16.25 2c-1.548-.002-3.05.531-4.25 1.509-.99-.803-2.188-1.308-3.454-1.459-1.266-.15-2.548.061-3.7.61-1.15.548-2.122 1.41-2.803 2.489C1.363 6.227 1 7.475 1 8.75c0 4.497 2.785 7.818 5.207 9.87 1.478 1.242 3.103 2.298 4.839 3.143l.096.044.03.013.01.005.003.002h.002c.273-.608.544-1.217.813-1.827l-.812 1.828.812.36.813-.361L12 20c.795 1.788.813 1.827.814 1.827l.002-.001.002-.001.01-.005.03-.013c.025-.01.057-.026.097-.045.08-.037.19-.09.33-.16 1.612-.817 3.125-1.818 4.508-2.982C20.216 16.568 23 13.247 23 8.75c0-1.79-.711-3.507-1.977-4.773C19.757 2.711 18.04 2 16.25 2ZM12 6.5c.265 0 .52.106.707.293.187.188.292.442.292.707v.653c.487.15.934.404 1.31.747.064.057.124.118.18.182l.015.018.006.006.002.004h.002v.002h.001c.085.1.149.215.188.34.04.124.055.255.045.385-.011.13-.047.257-.107.373-.06.117-.142.22-.242.304-.1.085-.214.15-.339.189-.124.04-.255.055-.386.044-.13-.01-.257-.047-.373-.107-.116-.06-.22-.141-.304-.241-.266-.26-.624-.406-.997-.405-.399 0-.63.105-.74.192-.087.069-.14.155-.14.313 0 .03.003.06.009.091l.004.01v.002l.004.002c.03.027.064.05.1.07.227.121.575.195 1.142.305.475.093 1.164.223 1.719.539.3.17.6.415.82.77.224.361.327.772.327 1.212 0 1.242-.955 2.096-2.245 2.386v.614c0 .265-.105.52-.293.707-.187.188-.442.293-.707.293-.265 0-.52-.105-.707-.293-.188-.187-.293-.442-.293-.707v-.605c-.635-.136-1.119-.396-1.475-.702-.278-.237-.504-.53-.661-.86l-.037-.085-.011-.032-.005-.015-.003-.006-.001-.003v-.001l.943-.316.003-.001-.947.316c-.074-.247-.05-.513.069-.742.118-.23.32-.404.565-.487.244-.083.511-.068.744.042.234.11.415.306.507.547l-.003-.009-.006-.014-.005-.013.01.018c.037.056.082.107.133.15.131.113.459.323 1.181.323.59 0 .927-.148 1.09-.27.156-.117.164-.211.164-.235 0-.119-.024-.157-.027-.163-.005-.007-.029-.041-.114-.09-.218-.124-.561-.205-1.118-.314-.463-.092-1.147-.212-1.693-.502-.335-.17-.621-.422-.831-.734-.23-.356-.35-.773-.342-1.197-.005-.36.073-.715.227-1.04.155-.324.381-.609.663-.832.29-.229.623-.389.98-.489V7.5c0-.265.105-.52.293-.707.187-.188.442-.293.707-.293Z": "M15,1.65a4.8,4.8,0,0,0-3.71,1.9l-.79,1-.79-1A4.8,4.8,0,0,0,6,1.65a4.71,4.71,0,0,0-4.5,5c0,3.7,3.27,6.93,8.22,11.83l0,0,.74.74.75-.74c5-4.93,8.25-8.17,8.25-11.87A4.71,4.71,0,0,0,15,1.65ZM9.78,9.51a3,3,0,0,0,1,.37,6.26,6.26,0,0,1,1.18.34,2.13,2.13,0,0,1,1.49,2.08A2.09,2.09,0,0,1,12.62,14a3.23,3.23,0,0,1-1.17.54v1.1h-2V14.5a3.1,3.1,0,0,1-1.71-1.15,2.26,2.26,0,0,1-.29-.7h2a.7.7,0,0,0,.15.25,1.41,1.41,0,0,0,.92.3,1.23,1.23,0,0,0,.82-.23.7.7,0,0,0,.28-.58.71.71,0,0,0-.34-.61,3.65,3.65,0,0,0-1.1-.39C8.51,11,7.67,10.24,7.67,9.06a2.21,2.21,0,0,1,.78-1.72,2.41,2.41,0,0,1,1-.53V5.65h2V6.77a3,3,0,0,1,1.18.57,2.39,2.39,0,0,1,.82,1.31h-2a1.67,1.67,0,0,0-.16-.24,1,1,0,0,0-.81-.28,1,1,0,0,0-.74.24A.76.76,0,0,0,9.48,9,.63.63,0,0,0,9.78,9.51Z",
+            "M16.25 2A6.7 6.7 0 0012 3.509 6.75 6.75 0 001 8.75c0 4.497 2.784 7.818 5.207 9.87a23.498 23.498 0 004.839 3.143l.096.044.03.013.01.005.003.002.002.001c.273-.609.544-1.218.813-1.828 0 0-9-4-9-11.25a4.75 4.75 0 018.932-2.247A1 1 0 0011 7.5v.638c-.357.1-.689.26-.979.49A2.35 2.35 0 009.13 10.5c-.007.424.112.84.342 1.197.21.31.497.563.831.734.546.29 1.23.411 1.693.502.557.109.899.19 1.117.315.086.048.109.082.114.09.004.006.028.045.028.162 0 .024-.008.118-.165.235-.162.122-.5.27-1.09.27-.721 0-1.049-.21-1.181-.323a.6.6 0 01-.142-.168l.005.013.006.014.002.009a.996.996 0 00-1.884.64l.947-.316-.003.001c-.875.292-.939.314-.943.317l.001.003.003.006.004.015.012.032c.045.111.1.218.162.321.146.236.324.444.535.624.357.306.841.566 1.476.702v.605a1 1 0 002 0v-.614c1.29-.289 2.245-1.144 2.245-2.386 0-.44-.103-.852-.327-1.212-.22-.355-.52-.6-.82-.77-.555-.316-1.244-.445-1.719-.539-.567-.111-.915-.185-1.143-.305a.5.5 0 01-.1-.07l-.004-.003-.003-.009a.4.4 0 01-.009-.092c0-.158.053-.244.14-.314.109-.086.341-.19.74-.19.373-.001.73.144.997.404a.996.996 0 001.518-1.286l-.699.58.698-.582v-.001l-.002-.001-.002-.003-.006-.006-.016-.018a2.984 2.984 0 00-.178-.182A3.45 3.45 0 0013 8.154V7.5a1 1 0 00-.933-.997A4.75 4.75 0 0121 8.75C21 16 12 20 12 20l.813 1.827.002-.001.003-.001.01-.005.029-.013.097-.045c.081-.037.191-.09.33-.16a23.5 23.5 0 004.509-2.982C20.216 16.568 23 13.248 23 8.75A6.75 6.75 0 0016.25 2Zm-3.437 19.827L12 20l-.813 1.828.813.36.813-.361Z": "M15,1.65a4.8,4.8,0,0,0-3.71,1.9l-.79,1-.79-1A4.8,4.8,0,0,0,6,1.65a4.71,4.71,0,0,0-4.5,5c0,3.7,3.27,6.93,8.22,11.83l0,0,.74.74.75-.74c5-4.93,8.25-8.17,8.25-11.87A4.71,4.71,0,0,0,15,1.65ZM9.78,9.51a3,3,0,0,0,1,.37,6.26,6.26,0,0,1,1.18.34,2.13,2.13,0,0,1,1.49,2.08A2.09,2.09,0,0,1,12.62,14a3.23,3.23,0,0,1-1.17.54v1.1h-2V14.5a3.1,3.1,0,0,1-1.71-1.15,2.26,2.26,0,0,1-.29-.7h2a.7.7,0,0,0,.15.25,1.41,1.41,0,0,0,.92.3,1.23,1.23,0,0,0,.82-.23.7.7,0,0,0,.28-.58.71.71,0,0,0-.34-.61,3.65,3.65,0,0,0-1.1-.39C8.51,11,7.67,10.24,7.67,9.06a2.21,2.21,0,0,1,.78-1.72,2.41,2.41,0,0,1,1-.53V5.65h2V6.77a3,3,0,0,1,1.18.57,2.39,2.39,0,0,1,.82,1.31h-2a1.67,1.67,0,0,0-.16-.24,1,1,0,0,0-.81-.28,1,1,0,0,0-.74.24A.76.76,0,0,0,9.48,9,.63.63,0,0,0,9.78,9.51Z",
+            /* Show transcript */
+            "M19 1H5a2 2 0 00-2 2v18a2 2 0 002 2h14a2 2 0 002-2V3a2 2 0 00-2-2ZM5 21V3h14v18H5ZM9 5H8a1 1 0 000 2h1a1 1 0 000-2Zm7 0h-4a1 1 0 100 2h4a1 1 0 100-2Zm0 4a1 1 0 100 2 1 1 0 000-2Zm-3 0H8a1 1 0 000 2h5a1 1 0 000-2Zm-3 4H8a1 1 0 000 2h2a1 1 0 000-2Zm6 0h-3a1 1 0 000 2h3a1 1 0 000-2Zm-4 4H8a1 1 0 000 2h4a1 1 0 000-2Z": "M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zM4 12h4v2H4v-2zm10 6H4v-2h10v2zm6 0h-4v-2h4v2zm0-4H10v-2h10v2z",
+            /* Bell None */
+            "M12 1a7 7 0 00-6.213 3.774l1.719 1.032A5 5 0 0117 8v3.502l2 1.199V8a7 7 0 00-7-7ZM1.141 5.485a1 1 0 00.343 1.372l3.514 2.109v3.48a1 1 0 01-.143.514L3.05 15.97c-.8 1.334.16 3.03 1.716 3.03H8a4 4 0 108 0l6-.001a1 1 0 00.515-1.856l-20-12a1 1 0 00-1.373.342ZM7 12.446v-2.28L18.39 17H4.766l1.806-3.011A3 3 0 007 12.446ZM10 19h4a2 2 0 01-4 0Z": "M12.1,21.5 C11,21.5 10.1,20.6 10.1,19.5 L14.1,19.5 C14.1,20.6 13.2,21.5 12.1,21.5 Z M17.8493827,18.5 L4.1,18.5 L4.1,17.5 L6.1,15.5 L6.1,10.5 C6.1,9.28787069 6.34383266,8.14803693 6.80191317,7.17284768 L4,4.3 L5.3,3 L8.39345122,6.17176644 C8.80987992,6.58774655 9.3,7.1 9.3,7.1 L21.1,19.2 L19.8,20.5 L17.8493827,18.5 Z M8.37723023,8.78804618 C8.20156515,9.32818052 8.1,9.91409026 8.1,10.5 L8.1,16.5 L15.8987654,16.5 L8.37723023,8.78804618 Z M18.1,13.7 L16.1,11.6 L16.1,10.5 C16.1,8 14.6,6 12.1,6 C11.6,6 11.2,6.1 10.8,6.2 L9.3,4.7 C9.7,4.5 10.1,4.3 10.6,4.2 L10.6,3.5 C10.6,2.7 11.3,2 12.1,2 C12.9,2 13.6,2.7 13.6,3.5 L13.6,4.2 C16.5,4.9 18.1,7.4 18.1,10.5 L18.1,13.7 Z",
+            /* Add to queue */
+            "M2 2.864v6.277a.5.5 0 00.748.434L9 6.002 2.748 2.43A.5.5 0 002 2.864ZM21 5h-9a1 1 0 100 2h9a1 1 0 100-2Zm0 6H9a1 1 0 000 2h12a1 1 0 000-2Zm0 6H9a1 1 0 000 2h12a1 1 0 000-2Z": "M9,10 L18,10 L18,12 L9,12 L9,10 Z M6,6 L18,6 L18,8 L6,8 L6,6 Z M12,14 L18,14 L18,16 L12,16 L12,14 Z M6,12 L6,18 L10,15 L6,12 Z",
+            /* Not interested */
+            "M12 1C5.925 1 1 5.925 1 12s4.925 11 11 11 11-4.925 11-11S18.075 1 12 1ZM3.707 8.37l1-1.733 15.586 9-1 1.731L3.707 8.37Z": "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8 0-1.85.63-3.55 1.69-4.9L16.9 18.31C15.55 19.37 13.85 20 12 20zm6.31-3.1L7.1 5.69C8.45 4.63 10.15 4 12 4c4.42 0 8 3.58 8 8 0 1.85-.63 3.55-1.69 4.9z",
+            "M12 1C5.925 1 1 5.925 1 12s4.925 11 11 11 11-4.925 11-11S18.075 1 12 1Zm0 2a9 9 0 018.246 12.605L4.755 6.661A8.99 8.99 0 0112 3ZM3.754 8.393l15.491 8.944A9 9 0 013.754 8.393Z": "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8 0-1.85.63-3.55 1.69-4.9L16.9 18.31C15.55 19.37 13.85 20 12 20zm6.31-3.1L7.1 5.69C8.45 4.63 10.15 4 12 4c4.42 0 8 3.58 8 8 0 1.85-.63 3.55-1.69 4.9z",
+            /* Dont recommend channel */
+            "M12 1C5.925 1 1 5.925 1 12s4.925 11 11 11 11-4.925 11-11S18.075 1 12 1ZM7.5 11h9a1 1 0 010 2h-9a1 1 0 010-2Z": "M7 11v2h10v-2H7zm5-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z",
+            "M12 1C5.925 1 1 5.925 1 12s4.925 11 11 11 11-4.925 11-11S18.075 1 12 1Zm0 2a9 9 0 110 18.001A9 9 0 0112 3Zm4 8H8a1 1 0 000 2h8a1 1 0 000-2Z": "M7 11v2h10v-2H7zm5-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z",
+            /* Unlisted */
+            "M9 18c.226 0 .448-.012.667-.037A8.001 8.001 0 018.07 16H7a4 4 0 110-8h2a4 4 0 014 4 2 2 0 001.668 1.973A5.999 5.999 0 009 6H7a6 6 0 100 12h2Zm8 0a6 6 0 100-12h-2c-.225 0-.448.012-.667.036A8 8 0 0115.93 8H17a4 4 0 110 8h-2a4 4 0 01-4-4 2 2 0 00-1.668-1.973A6 6 0 0015 18h2Z": "M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z",
+            /* Private */
+            "M12 1a5 5 0 00-5 5v3H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2V11a2 2 0 00-2-2h-2V6a5 5 0 00-5-5Zm0 2a3 3 0 013 3v3H9V6a3 3 0 013-3Zm0 9.5a2 2 0 011 3.732V18.5a.5.5 0 01-.5.5h-1a.5.5 0 01-.5-.5v-2.268a2 2 0 011-3.732Z": "M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z",
+            "M12 1a5 5 0 00-5 5v3H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2V11a2 2 0 00-2-2h-2V6a5 5 0 00-5-5Zm0 2a3 3 0 013 3v3H9V6a3 3 0 013-3ZM5 21V11h14v10H5Zm7-8a2 2 0 00-1 3.73v1.77a.5.5 0 00.5.5h1a.5.5 0 00.5-.5v-1.77A2 2 0 0012 13Z": "M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z",
+            /* Show unavailable videos */
+            "M1.092 11.741a.77.77 0 000 .516c3.645 10.272 18.171 10.272 21.816 0a.76.76 0 000-.516c-3.645-10.272-18.17-10.272-21.816 0ZM12 8.001a4 4 0 110 8 4 4 0 010-8Zm0 2a2 2 0 100 4 2 2 0 000-4Z": "M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3",
+            "M3.132 12.001c3.197-7.95 14.54-7.95 17.736 0-3.197 7.95-14.54 7.95-17.736 0Zm12.868 0a4 4 0 11-8 0 4 4 0 018 0Zm-14.908.258c3.645 10.272 18.172 10.272 21.817 0a.772.772 0 000-.516c-3.645-10.272-18.172-10.272-21.817 0a.771.771 0 000 .516ZM14 12.001a2 2 0 11-4 0 2 2 0 014 0Z": "M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3",
+            /* Right arrow */
+            "M8.793 5.293a1 1 0 000 1.414L14.086 12l-5.293 5.293a1 1 0 101.414 1.414L16.914 12l-6.707-6.707a1 1 0 00-1.414 0Z": "M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z",
+            /* Left arrow */
+            "M13.94 2.94a1.5 1.5 0 112.12 2.122L9.12 12l6.94 6.94a1.5 1.5 0 11-2.12 2.12L4.879 12l9.06-9.06Z": "M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z",
+            "M13.793 5.293 7.086 12l6.707 6.707a1 1 0 101.414-1.414L9.914 12l5.293-5.293a1 1 0 10-1.414-1.414Z": "M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z",
+            /* X (close) */
+            "M17.293 5.293 12 10.586 6.707 5.293a1 1 0 10-1.414 1.414L10.586 12l-5.293 5.293a1 1 0 001.414 1.414L12 13.414l5.293 5.293a1 1 0 001.414-1.414L13.414 12l5.293-5.293a1 1 0 10-1.414-1.414Z": "M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z",
+            /* Show more */
+            "M18.707 8.793a1 1 0 00-1.414 0L12 14.086 6.707 8.793a1 1 0 10-1.414 1.414L12 16.914l6.707-6.707a1 1 0 000-1.414Z": "M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z",
+            /* Show fewer */
+            "M5.293 15.207a1 1 0 001.414 0L12 9.914l5.293 5.293a1 1 0 101.414-1.414L12 7.086l-6.707 6.707a1 1 0 000 1.414Z": "M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z",
+            /* Play all */
+            "M5 4.623v14.755a1.5 1.5 0 002.261 1.294l12.766-7.51L22 12.002l-1.973-1.162L7.26 3.33A1.5 1.5 0 005 4.623Zm2 13.88V5.497L18.056 12 7 18.503Z": "M8 5v14l11-7z",
+            /* Edit (Pen) */
+            "M15.293 3.293 4.96 13.626c-.22.219-.385.488-.484.782l-1.924 5.778-.633 1.897 1.897-.633 5.777-1.927a2 2 0 00.78-.482l9.334-9.334 1-1a3.83 3.83 0 00-5.414-5.414Zm4 1.414a1.83 1.83 0 010 2.586L19 7.586 16.414 5l.293-.293a1.83 1.83 0 012.586 0ZM6.374 15.04 15 6.414 17.586 9 8.96 17.626 5.08 18.92l1.294-3.88Z": "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z",
+            /* Shuffle */
+            "M16.293 13.293a1 1 0 011.414 0L22.414 18l-4.707 4.707a1 1 0 01-1.414-1.413L18.586 19H17.21a7.001 7.001 0 01-5.824-3.117l-.186-.278 1.202-1.803.648.972A5.001 5.001 0 0017.21 17h1.375l-2.293-2.293a1 1 0 010-1.414Zm0-12a1 1 0 011.414 0L22.414 6l-4.707 4.707a1 1 0 01-1.414-1.414L18.586 7H17.21a5 5 0 00-4.16 2.227l-4.438 6.656A7 7 0 012.79 19H2a1 1 0 010-2h.79a5 5 0 004.16-2.226l4.437-6.656A7 7 0 0117.21 5h1.375l-2.293-2.292a1 1 0 010-1.415ZM3 10.001a2 2 0 110 4 2 2 0 010-4Zm-.21-5a7 7 0 015.823 3.117l.185.277-1.202 1.803-.647-.971A5 5 0 002.79 7H2a1 1 0 010-2h.79Z": "M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z",
+            "M16.293 1.293a1 1 0 00-.001 1.415L18.585 5H17.21a7 7 0 00-5.823 3.118L6.95 14.774A5 5 0 012.79 17H2a1 1 0 000 2h.79a7 7 0 005.822-3.117l4.438-6.656A5 5 0 0117.21 7h1.376l-2.293 2.293a1 1 0 001.414 1.414L22.414 6l-4.707-4.707a1 1 0 00-1.414 0ZM2.789 5H2a1 1 0 000 2h.79a5 5 0 014.159 2.227l.647.97 1.202-1.802-.185-.277A7 7 0 002.789 5Zm13.504 8.293a1 1 0 00-.001 1.414L18.585 17H17.21a5 5 0 01-4.16-2.226l-.648-.972-1.202 1.803.186.278A7 7 0 0017.21 19h1.376l-2.293 2.294-.068.076a1 1 0 001.406 1.406l.076-.07L22.414 18l-4.707-4.707a1 1 0 00-1.414 0Z": "M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z",
+            /* Sort */
+            "M21 5H3a1 1 0 000 2h18a1 1 0 100-2Zm-6 6H3a1 1 0 000 2h12a1 1 0 000-2Zm-6 6H3a1 1 0 000 2h6a1 1 0 000-2Z": "M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z",
+            /* Create */
+            "M14 4H4a3 3 0 00-3 3v10a3 3 0 003 3h10a3 3 0 003-3v-1.536l3 1.732c1.333.77 3-.191 3-1.731V8.536c0-1.539-1.667-2.501-3-1.731l-3 1.731V7a3 3 0 00-3-3ZM4 6h10a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V7a1 1 0 011-1Zm5 2a1 1 0 00-1 1v2H6a1 1 0 000 2h2v2a1 1 0 102 0v-2h2a1 1 0 000-2h-2V9a1 1 0 00-1-1Zm8 2.846 4-2.31v6.929l-4-2.309v-2.31Z": "M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4zM14 13h-3v3H9v-3H6v-2h3V8h2v3h3v2z"
+        }
+
+        /* Same set, selected state (youtube_fill_experimental) */
+        icons2026Active = {
+            /* Home */
+            "m11.485 2.143-8 4.8-2 1.2a1 1 0 001.03 1.714L3 9.567V20a2 2 0 002 2h5v-8h4v8h5a2 2 0 002-2V9.567l.485.29a1 1 0 001.03-1.714l-2-1.2-8-4.8a1 1 0 00-1.03 0Z": "M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8",
+            /* Subscriptions */
+            "M6 1a2 2 0 00-2 2h16a2 2 0 00-2-2H6ZM1 7v13a2 2 0 002 2h18a2 2 0 002-2V7a2 2 0 00-2-2H3a2 2 0 00-2 2Zm9 10v-7l6 3.5-6 3.5Z": "M18.7 8.7H5.3V7h13.4v1.7zm-1.7-5H7v1.6h10V3.7zm3.3 8.3v6.7c0 1-.7 1.6-1.6 1.6H5.3c-1 0-1.6-.7-1.6-1.6V12c0-1 .7-1.7 1.6-1.7h13.4c1 0 1.6.8 1.6 1.7zm-5 3.3l-5-2.7V18l5-2.7z",
+            /* Library */
+            "M20 2H8a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V4a2 2 0 00-2-2ZM4 20h14a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2v14Zm8-7V7l5 3-5 3Z": "M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 12.5v-9l6 4.5-6 4.5z",
+            /* Watch Later */
+            "M12 1C5.925 1 1 5.925 1 12s4.925 11 11 11 11-4.925 11-11S18.075 1 12 1Zm0 4.5a1 1 0 011 1v4.933l3.515 2.11a1 1 0 01-1.03 1.714l-4-2.4-.485-.291V6.5a1 1 0 011-1Z": "M12 3.67c-4.58 0-8.33 3.75-8.33 8.33s3.75 8.33 8.33 8.33 8.33-3.75 8.33-8.33S16.58 3.67 12 3.67zm3.5 11.83l-4.33-2.67v-5h1.25v4.34l3.75 2.25-.67 1.08z",
+            /* Liked vidoes */
+            "M10.72 2.18a3.263 3.263 0 012.352 4.063l-.708 2.476a1 1 0 00.962 1.275h5.29c.848 0 1.624.48 2.003 1.238l.179.359a1.785 1.785 0 01-.6 2.279.446.446 0 00-.198.37v.07c0 .124.041.246.116.346a2.375 2.375 0 01-.41 3.278l-.5.399a.38.38 0 00-.123.416l.07.206c.217.653.1 1.372-.313 1.923a2.8 2.8 0 01-2.24 1.12l-3.914-.002a12 12 0 01-5.952-1.584l-.272-.155a2.002 2.002 0 00-.993-.265H3a1 1 0 01-1-1v-5.996a1 1 0 011.002-1L5.789 12a1 1 0 00.945-.67l3.02-8.628a.816.816 0 01.967-.523Z": "M3.75 18.75h3v-9h-3v9zm16.5-8.25c0-.83-.68-1.5-1.5-1.5h-4.73l.7-3.43.03-.24c0-.3-.13-.6-.33-.8l-.8-.78L8.7 8.7c-.3.26-.45.64-.45 1.05v7.5c0 .82.67 1.5 1.5 1.5h6.75c.62 0 1.15-.38 1.38-.9l2.27-5.3c.06-.18.1-.36.1-.55v-1.5z",
+            /* Browse channels */
+            "M23 12c0-6.075-4.925-11-11-11S1 5.925 1 12s4.925 11 11 11 11-4.925 11-11ZM6.5 12a1 1 0 011-1H11V7.5a1 1 0 012 0V11h3.5a1 1 0 010 2H13v3.5a1 1 0 01-2 0V13H7.5a1 1 0 01-1-1Z": "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z",
+            /* Trending */
+            "m19.564.6.001.001-.12.068L15 3.63V2.5a1 1 0 00-1.425-.904l-.12.065L7.55 5.5A10 10 0 003 13.884V14a9 9 0 0018 0V1.5a1 1 0 00-1.436-.9ZM10.79 12.105 15 10v5a3 3 0 01-6 0 3.24 3.24 0 011.79-2.895Z": "M17.53 11.2c-.23-.3-.5-.56-.76-.82-.65-.6-1.4-1.03-2.03-1.66-1.46-1.46-1.78-3.87-.85-5.72-.9.23-1.75.75-2.45 1.32C8.9 6.4 7.9 10.07 9.1 13.22c.04.1.08.2.08.33 0 .22-.15.42-.35.5-.22.1-.46.04-.64-.12-.06-.05-.1-.1-.15-.17-1.1-1.43-1.28-3.48-.53-5.12C5.87 10 5 12.3 5.12 14.47c.04.5.1 1 .27 1.5.14.6.4 1.2.72 1.73 1.04 1.73 2.87 2.97 4.84 3.22 2.1.27 4.35-.12 5.96-1.6 1.8-1.66 2.45-4.3 1.5-6.6l-.13-.26c-.2-.45-.47-.87-.78-1.25zm-3.1 6.3c-.28.24-.73.5-1.08.6-1.1.38-2.2-.16-2.88-.82 1.2-.28 1.9-1.16 2.1-2.05.17-.8-.14-1.46-.27-2.23-.12-.74-.1-1.37.2-2.06.15.38.35.76.58 1.06.76 1 1.95 1.44 2.2 2.8.04.14.06.28.06.43.03.82-.32 1.72-.92 2.26z",
+            /* Music */
+            "M12.514 1.909A1 1 0 0011 2.766v10.992a4.5 4.5 0 102 3.742V9.2l5.485 3.291A1 1 0 0020 11.634V6.966a1 1 0 00-.485-.857l-7-4.2h-.001Z": "M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z",
+            /* Gaming */
+            "M15.97 2.615 12 4.998 8.03 2.615a2 2 0 00-2.06 0l-5 3A2 2 0 000 7.33v7.34a2 2 0 00.97 1.715l10 6c.634.38 1.426.38 2.06 0l10-6A1.998 1.998 0 0024 14.67V7.33a2 2 0 00-.97-1.715l-5-3a2 2 0 00-2.06 0ZM7 7.5a1 1 0 011 1v1.502h1.5a1 1 0 010 2H8V13.5a1 1 0 11-2 0v-1.498H4.5a1 1 0 010-2H6V8.5a1 1 0 011-1Zm11.5 1.502a1.5 1.5 0 110 3 1.5 1.5 0 010-3Zm-4 2a1.5 1.5 0 110 3 1.5 1.5 0 010-3Z": "M22,13V8l-5-3l-5,3l0,0L7,5L2,8v5l10,6L22,13z M9,11H7v2H6v-2H4v-1h2V8h1v2h2V11z M15,13 c-0.55,0-1-0.45-1-1s0.45-1,1-1s1,0.45,1,1S15.55,13,15,13z M18,11c-0.55,0-1-0.45-1-1s0.45-1,1-1s1,0.45,1,1S18.55,11,18,11z",
+            /* News */
+            "M23 17V3H1v14a4 4 0 004 4h14a4 4 0 004-4ZM6 7h12a1 1 0 110 2H6a1 1 0 010-2Zm9 4h3a1 1 0 010 2h-3a1 1 0 010-2Zm-9 0h5a1 1 0 011 1v4a1 1 0 01-1 1H6a1 1 0 01-1-1v-4a1 1 0 011-1Zm9 4h3a1 1 0 010 2h-3a1 1 0 010-2Z": "M11,11v6H7v-6H11 M12,10H6v8h6V10L12,10z M3,3.03V21h14l4-4V3.03 M20,4v11.99L19.99,16H16v3.99L15.99,20H4V4H20z M18,8H6V6 h12V8z M18,15h-5v-2h5V15z M18,12h-5v-2h5V12z",
+            /* Sport */
+            "M17.5 1h-11A1.5 1.5 0 005 2.5V4H2a1 1 0 00-1 1v3a5 5 0 004.669 4.987 7.01 7.01 0 004.721 3.824l-2.927 4.657A1 1 0 008.31 23h7.38a1 1 0 00.847-1.532l-2.927-4.657a7 7 0 004.72-3.824A5 5 0 0023 8V5a1 1 0 00-1-1h-3V2.5A1.5 1.5 0 0017.5 1ZM3 8V6h2v4c0 .283.017.565.052.845A3 3 0 013 8Zm16 2V6h2v2a3 3 0 01-2.053 2.845c.034-.277.052-.559.053-.845Z": "M6.85 7.76V6.18H1v2.88c0 2.35 1.9 4.26 4.26 4.26h1.59v-1.59H5.4a2.81 2.81 0 01-2.81-2.8V7.75h4.26zM17.15 7.76V6.18H23v2.88c0 2.35-1.9 4.26-4.26 4.26h-1.59v-1.59h1.45a2.81 2.81 0 002.81-2.8V7.75h-4.26z M12 17.29a6.87 6.87 0 01-6.87-6.87V3h13.74v7.42c0 3.8-3.07 6.87-6.87 6.87z M12 17.29V3h6.87v7.42c0 3.8-3.07 6.87-6.87 6.87zM12 17.29l4.13 2.38H7.88L12 17.3zM16.13 19.67H7.88v2.38h8.25v-2.38z",
+            /* Settings */
+            "M13.023 1.008 12.845 1h-1.69a2 2 0 00-1.92 1.442l-.042.173a3 3 0 01-1.3 1.936l-.143.088a3 3 0 01-2.324.285l-.15-.047a2 2 0 00-2.285.743l-.096.15-.843 1.461a2 2 0 00.418 2.507l.116.107c.566.548.914 1.31.914 2.155l-.004.168a2.98 2.98 0 01-.91 1.985l-.116.108a2 2 0 00-.42 2.505l.844 1.463.096.15a2 2 0 002.286.743l.15-.047a3.001 3.001 0 012.323.286l.143.088a3 3 0 011.3 1.936A2 2 0 0011.154 23h1.69a2 2 0 001.963-1.615 3 3 0 011.443-2.023l.148-.08a3 3 0 012.326-.158 2 2 0 002.38-.893l.845-1.462a2 2 0 00-.418-2.507 3 3 0 01-1.026-2.094L20.5 12a3.002 3.002 0 011.03-2.262l.13-.123a2 2 0 00.37-2.226l-.081-.158-.845-1.462a2 2 0 00-2.21-.943l-.17.05a3 3 0 01-2.326-.158l-.148-.08a3 3 0 01-1.408-1.869l-.034-.154a2 2 0 00-1.785-1.607ZM12 9a3 3 0 110 6 3 3 0 010-6Z": "M19.43 12.98c.04-.32.07-.64.07-.98s-.03-.66-.07-.98l2.1-1.65c.2-.15.25-.42.13-.64l-2-3.46c-.12-.22-.4-.3-.6-.22l-2.5 1c-.52-.4-1.08-.73-1.7-.98l-.37-2.65c-.06-.24-.27-.42-.5-.42h-4c-.27 0-.48.18-.5.42l-.4 2.65c-.6.25-1.17.6-1.7.98l-2.48-1c-.23-.1-.5 0-.6.22l-2 3.46c-.14.22-.08.5.1.64l2.12 1.65c-.04.32-.07.65-.07.98s.02.66.06.98l-2.1 1.65c-.2.15-.25.42-.13.64l2 3.46c.12.22.4.3.6.22l2.5-1c.52.4 1.08.73 1.7.98l.37 2.65c.04.24.25.42.5.42h4c.25 0 .46-.18.5-.42l.37-2.65c.6-.25 1.17-.6 1.7-.98l2.48 1c.23.1.5 0 .6-.22l2-3.46c.13-.22.08-.5-.1-.64l-2.12-1.65zM12 15.5c-1.93 0-3.5-1.57-3.5-3.5s1.57-3.5 3.5-3.5 3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5z",
+            /* Report histroy */
+            "M3.854 3.072A1.55 1.55 0 003 4.454v16.545a1 1 0 102 0v-6.494a7.262 7.262 0 016.248.119L12 15a8.94 8.94 0 008 0l.146-.074c.524-.262.854-.797.854-1.382V4.458a1.21 1.21 0 00-1.752-1.082 7.26 7.26 0 01-6.496 0L12 3a8.94 8.94 0 00-8 0l-.146.072Z": "M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z",
+            /* Your videos */
+            "M21 3H3a2 2 0 00-2 2v14a2 2 0 002 2h18a2 2 0 002-2V5a2 2 0 00-2-2ZM9.5 16V8l6.5 4-6.5 4Z": "M18.45,3.75H5.55a1.81,1.81,0,0,0-1.8,1.8v12.8a1.8,1.8,0,0,0,1.7,1.9h12.9a1.8,1.8,0,0,0,1.9-1.69v-13A1.8,1.8,0,0,0,18.45,3.75Zm-.1,14.6H5.55V5.55h12.8Zm-3.2-6.1-5,3.2V9.05Z",
+            /* Learning */
+            "M16 16.93a8 8 0 10-8 0V18a2 2 0 002 2h4a2 2 0 002-2v-1.07ZM14 21h-4a2 2 0 004 0Z": "M18.45,8.45a8,8,0,0,1-4,6.92V17H12.62V10.09a1.21,1.21,0,1,0-1.28-1.36h0V17H9.59V8.73h0A1.2,1.2,0,0,0,8.38,7.68a1.21,1.21,0,0,0-.1,2.41V17H6.45V15.37a8,8,0,1,1,12-6.92Zm-12,11H8.73a2,2,0,0,0,3.44,0h2.28V18h-8Z",
+            /* Fashion */
+            "M11.545 2.78a3.25 3.25 0 00-2.613 2.147 1 1 0 001.888.66A1.25 1.25 0 1112 7.25a1 1 0 00-1 1v2.214l-7.558 5.04C.972 17.15 2.138 21 5.106 21h14.38c3.018 0 4.146-3.957 1.582-5.55L13 10.444V9.09a3.25 3.25 0 00-1.455-6.31ZM4.551 17.169h.001l7.468-4.978 7.993 4.96c.854.53.478 1.85-.527 1.85H5.106c-.99 0-1.378-1.283-.555-1.832ZM19.486 18l-7.447-4.622L5.106 18h14.38Z": "M22.71,13.44,13.37,8.05h0V6.26h-.69V5.72A2.45,2.45,0,1,0,9.55,3.37h1.36a1.09,1.09,0,1,1,2.18,0A1.18,1.18,0,0,1,12,4.48l-.68,0V6.26h-.69V8.05L1.29,13.44a.5.5,0,0,0,.26.94H7.28v7.13h.64v1.58H9.29V21.51h1.37v1.58H12V21.51H13.4v1.58h1.38V21.51h.54V19.43h1.79v-5h5.34A.5.5,0,0,0,22.71,13.44ZM15.32,13H4.76L12,8.83,19.24,13Z",
+            /* Search Icon */
+            "M11 2a9 9 0 019 9 8.96 8.96 0 01-1.99 5.64 1 1 0 01.197.153l3.5 3.5a1 1 0 11-1.414 1.414l-3.5-3.5a1 1 0 01-.152-.197A8.96 8.96 0 0111 20a9 9 0 110-18Zm0 2a7 7 0 100 14 7 7 0 000-14Zm0 2a5 5 0 110 10 5 5 0 010-10Z": "M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z",
+            /* Bell */
+            "M12 1a7 7 0 00-7 7v4.446a1 1 0 01-.08.394l-.063.121-2.26 3.768A1.5 1.5 0 003.883 19h16.234a1.5 1.5 0 001.383-2.081l-.097-.19-2.26-3.768a1 1 0 01-.143-.515V8a7 7 0 00-7-7Zm3.874 19H8.126a4.002 4.002 0 007.748 0Z": "M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z",
+            /* Share */
+            "M10 3.16v4.35c-5.86.24-8.706 4.333-8.978 13.06-.015.472.577.683.879.319 3.13-3.784 4.349-4.343 8.1-4.387v4.345a1 1 0 001.645.763L23 12.003 11.646 2.397A1 1 0 0010 3.16Z": "M14 9V3L22 12L14 21V15C8.44 15 4.78 17.03 2 21C3.11 15.33 6.22 10.13 14 9Z",
+            /* Dislike */
+            "M11.313 2.002c2.088 0 4.14.546 5.953 1.583l.273.156a2 2 0 00.993.264H21a1 1 0 011 1V11a1 1 0 01-1.002 1l-2.787-.005a1 1 0 00-.946.67l-3.02 8.628a.815.815 0 01-.966.522 3.262 3.262 0 01-2.35-4.062l.707-2.477a1 1 0 00-.961-1.274h-5.29a2.24 2.24 0 01-2.004-1.238l-.18-.359a1.784 1.784 0 01.601-2.278.446.446 0 00.198-.37v-.07a.578.578 0 00-.116-.347 2.374 2.374 0 01.412-3.278l.498-.399a.379.379 0 00.123-.415l-.07-.207a2.1 2.1 0 01.313-1.923A2.798 2.798 0 017.4 2l3.913.002Z": "M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v1.91l.01.01L1 14c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z",
+            /* Play all */
+            "M5 4.623V19.38a1.5 1.5 0 002.26 1.29L22 12 7.26 3.33A1.5 1.5 0 005 4.623Z": "M8 5v14l11-7z"
+        }
+
+        iconArr = (icons2026Active navbarIconsClick subscriptionsPageIconsNoColors arrowIconsNoColor watchPageIconsNoColor playlistPageIconsNoColor livechatNoColor)
+        iconArrColor = (icons2026 subscriptionsPageIcons playlistPageIcons searchPageIcons arrowIcons navbarIcons headerIcons historyPageIcon watchPageIcons flyoutMenuIcon livechatColor) 
         
         replaceStr(str) {
             return replace(',', '\\,', str)
@@ -3441,28 +3826,28 @@
         }
 
         /* Comment with number */
-        #reply-button-end > ytd-button-renderer > yt-button-shape > a > div.yt-spec-button-shape-next__icon > yt-icon {
+        #reply-button-end > ytd-button-renderer > yt-button-shape > a > div.ytSpecButtonShapeNextIcon > yt-icon {
             filter: brightness(0) saturate(100%) invert(73%) sepia(0%) saturate(291%) hue-rotate(170deg) brightness(79%) contrast(90%);
             content: var(--comment-img);
         }
 
         /* Pin (Need to be fixed) */
-        ytd-pinned-comment-badge-renderer.ytd-comment-renderer > yt-icon {
+        ytd-pinned-comment-badge-renderer > yt-icon {
             content: var(--pin-comment-img);
         }
 
         /* Like Icon */
-        ytd-segmented-like-dislike-button-renderer #segmented-like-button yt-icon {
+        segmented-like-dislike-button-view-model like-button-view-model .ytSpecButtonShapeNextIcon {
             content: var(--like-img);
             /* Adjusts the contrast of the input image */
             filter: brightness(0) saturate(100%) invert(62%) sepia(0%) saturate(0%) hue-rotate(328deg) brightness(92%) contrast(89%);
         }
 
-        html[dark] ytd-segmented-like-dislike-button-renderer #segmented-like-button button[aria-pressed="true"] yt-icon {
+        html[dark] segmented-like-dislike-button-view-model like-button-view-model button[aria-pressed="true"] .ytSpecButtonShapeNextIcon {
             filter: invert();
         }
 
-        html:not([dark]) ytd-segmented-like-dislike-button-renderer #segmented-like-button button[aria-pressed="true"] yt-icon {
+        html:not([dark]) segmented-like-dislike-button-view-model like-button-view-model button[aria-pressed="true"] .ytSpecButtonShapeNextIcon {
             filter: invert(0);
         }
 

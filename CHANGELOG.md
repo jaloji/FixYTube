@@ -1,5 +1,21 @@
 ## Changelog
 
+### v2.6.0
+Update for the YouTube layout of late 2026 (client 2.20261222).
+
+- Fixed: YouTube renamed its CSS classes (`yt-spec-button-shape-next--filled` is now `ytSpecButtonShapeNextFilled`), its color variables (`--yt-spec-*` is now `--yt-sys-color-baseline--*`) and its search box.
+- Fixed: "Old Icons" works again with the new icon set.
+- Fixed: number of videos per row, margins, and playlists and mixes in search results with the new video cards.
+- Fixed: options to hide the Share, Save, Thanks and Clip buttons, "Watched Overlay", "Display Full Title", "Display Dislike Text", "Blue Check Mark" and "Anti-Shorts".
+- Fixed: "Old Watchpage" hid the channel and the description. Without the userscript it now keeps the current ones.
+- Added: "Old Sidebar (small thumbnails)", on by default.
+- Added: "Hide Side Rail (Oct 2026 layout)", off by default.
+- The styles in `userstyles/features` that used the renamed classes or colors were updated too.
+
+### v1.1.0 (revert-ui-changes.user.js)
+- Added: reverts the October 2026 watch page (side panel, icon rail, recommendations under the player).
+- Removed the flags that YouTube no longer uses.
+
 ### v1.0.1 (revert-ui-changes.user.js)
 - Fixed: Full screen icon are overlapping with other elements [#183][183]
 

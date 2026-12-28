@@ -5,7 +5,7 @@
 @namespace      https://userstyles.world/user/sapondanaisriwan
 @homepageURL    https://github.com/sapondanaisriwan/AdashimaaTube
 @supportURL     https://github.com/sapondanaisriwan/AdashimaaTube/issues
-@version        1.0.0
+@version        1.0.1
 @license        MIT
 @preprocessor   stylus
 
@@ -17,40 +17,40 @@
 
     /* ----- Subscribe Button ----- */
     Subscribe() {
-        color: var(--yt-spec-static-brand-white) i;
-        background-color: var(--yt-spec-brand-button-background) i;
+        color: var(--yt-spec-static-brand-white, var(--yt-sys-color-baseline--static-brand-white)) i;
+        background-color: var(--yt-spec-brand-button-background, #c00) i;
         border-radius: buttonRadius i;
     }
 
     Unsubscribe() {
-        color: var(--yt-spec-text-secondary) i;
-        background-color: var(--yt-spec-badge-chip-background) i;
+        color: var(--yt-spec-text-secondary, var(--yt-sys-color-baseline--text-secondary)) i;
+        background-color: var(--yt-spec-badge-chip-background, var(--yt-sys-color-baseline--additive-background)) i;
         border-radius: buttonRadius i;
     }
 
     yt-button-shape.ytd-subscribe-button-renderer[hidden] {
         display: block i;
-        > .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal {
+        > .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextTonal {
             Unsubscribe();
         }
     }
 
     yt-button-shape.ytd-subscribe-button-renderer:not([hidden]) {
-        .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--filled,
+        .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextFilled,
 
         /* Fix for Shorts */
-        .yt-spec-button-shape-next--overlay.yt-spec-button-shape-next--filled {
+        .ytSpecButtonShapeNextOverlay.ytSpecButtonShapeNextFilled {
             Subscribe();
         }
     }
 
     /* Subscribe button on Channel pages tap */
     ytd-subscribe-button-renderer[button-style=COMPACT_GRAY] {
-        yt-button-shape.ytd-subscribe-button-renderer .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal {
+        yt-button-shape.ytd-subscribe-button-renderer .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextTonal {
             Subscribe();
         }
 
-        &:not(:has(#notification-preference-toggle-button[hidden])) yt-button-shape.ytd-subscribe-button-renderer .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal {
+        &:not(:has(#notification-preference-toggle-button[hidden])) yt-button-shape.ytd-subscribe-button-renderer .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextTonal {
             Unsubscribe();
         }
     }
@@ -58,14 +58,14 @@
     /* Revert notification button */
     #notification-preference-button > ytd-subscription-notification-toggle-button-renderer-next > yt-button-shape > button {
         /* Removes background color around bell icon */
-        &.yt-spec-button-shape-next.yt-spec-button-shape-next--tonal {
+        &.ytSpecButtonShapeNextHost.ytSpecButtonShapeNextTonal {
             background-color: t i;
         }
 
         /* Removes down arrow and "Subscribed"*/
         > div {
-            &.cbox.yt-spec-button-shape-next--button-text-content,
-            &.yt-spec-button-shape-next__secondary-icon {
+            &.ytSpecButtonShapeNextButtonTextContent,
+            &.ytSpecButtonShapeNextSecondaryIcon {
                 display: none;
             }
         }

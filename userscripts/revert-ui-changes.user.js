@@ -3,16 +3,16 @@
 // @namespace      https://github.com/sapondanaisriwan/AdashimaaTube
 // @match          https://www.youtube.com/*
 // @grant          none
-// @version        1.0.1
+// @version        1.1.0
 // @author         sapondanaisriwan
 // @description    Revert the new ui changes.
 // @license        MIT
 // @icon           https://i.imgur.com/I9uDrsq.png
 // @run-at         document-start
-// @homepageURL    https://github.com/sapondanaisriwan/AdashimaaTube
-// @downloadURL    https://github.com/sapondanaisriwan/AdashimaaTube/raw/master/userscripts/revert-ui-changes.user.js
-// @updateURL      https://github.com/sapondanaisriwan/AdashimaaTube/raw/master/userscripts/revert-ui-changes.user.js
-// @supportURL     https://github.com/sapondanaisriwan/AdashimaaTube/issues
+// @homepageURL    https://github.com/jaloji/FixYTube
+// @downloadURL    https://github.com/jaloji/FixYTube/raw/master/userscripts/revert-ui-changes.user.js
+// @updateURL      https://github.com/jaloji/FixYTube/raw/master/userscripts/revert-ui-changes.user.js
+// @supportURL     https://github.com/jaloji/FixYTube/issues
 // ==/UserScript==
 
 /*
@@ -28,41 +28,80 @@ Support me: https://ko-fi.com/sapondanaisriwan
 // Enable strict mode to catch common coding mistakes
 "use strict";
 
-// Define the flags to assign to the EXPERIMENT_FLAGS object
+// Flags to override in yt.config_.EXPERIMENT_FLAGS.
+// Checked on 2026-12-28 with client 2.20261222.
 const flagsToAssign = {
+  // October 2026 watch page: comments and description in a right-hand panel,
+  // icon rail on the far right, recommendations in a grid under the player.
+  web_watch_fixed_default_panels: false,
+  web_watch_split_scroll: false,
+  web_side_rail_dismissible_panels: false,
+  web_fixed_panel_watch_next_grid_swap: false,
+  web_live_chat_panel_watch_next_grid_swap: false,
+  enable_web_side_rail: false,
+  web_side_rail_dismissible_watch_next: false,
+  web_side_rail_with_border: false,
+  web_side_rail_hide_below_player_description: false,
+  web_side_rail_hide_youchat_action_button: false,
+  web_hide_watch_next_chip_bar: false,
+  web_enable_top_right_watch_metadata: false,
+  web_enable_single_line_title_metadata: false,
+  web_enable_sd_ep_open_on_title_click: false,
+
+  // Older version of the same test (2024)
   kevlar_watch_grid: false,
   kevlar_watch_grid_hide_chips: false,
+  kevlar_watch_comments_panel_button: false,
+
+  // Large thumbnails in the sidebar
+  web_watch_hero_list: false,
+  web_watch_compact_thumbnail_width_string: "168px",
+
+  // Threaded comments
+  web_delhi_comment_threads: false,
 
   // fix the old description data is missing
   kevlar_watch_metadata_refresh_no_old_secondary_data: false,
 
-  enable_channel_page_header_profile_section: false,
-  kevlar_modern_sd_v2: false,
-
-  kevlar_watch_comments_panel_button: false,
-  smartimation_background: false,
-
+  // Like / subscribe animations
   web_animated_actions: false,
-  web_modern_collections_v2: false,
-  // https://i.imgur.com/DEl82Nt.png
-  web_modern_tabs: false,
-  web_enable_youtab: false,
 
   // fix the full screen icon overlapse: https://i.imgur.com/ZGZZVeW.png
   kevlar_set_internal_player_size: false,
 };
 
+// The flags must be set before YouTube's app starts, and YouTube may replace
+// the whole EXPERIMENT_FLAGS object while the page loads.
 const updateFlags = () => {
-  // Check if the EXPERIMENT_FLAGS object exists in the window.yt.config_ property chain
-  const expFlags = window?.yt?.config_?.EXPERIMENT_FLAGS;
-
-  // If EXPERIMENT_FLAGS is not found, exit the function
-  if (!expFlags) return;
-
-  // Assign the defined flags to the EXPERIMENT_FLAGS object
-  Object.assign(expFlags, flagsToAssign);
+  const expFlags = window.yt?.config_?.EXPERIMENT_FLAGS;
+  if (expFlags) Object.assign(expFlags, flagsToAssign);
 };
 
-// Create a MutationObserver that calls the updateFlags function when changes occur in the document's subtree
-const mutationObserver = new MutationObserver(updateFlags);
+// The icon rail does not depend on a flag: the server sends it with the video
+// data, and YouTube hides the description below the player when it is there.
+const removeSideRail = (response) => {
+  const watchNext = response?.contents?.twoColumnWatchNextResults;
+  if (watchNext?.fixedSideMenu) delete watchNext.fixedSideMenu;
+};
+
+const updatePage = () => {
+  updateFlags();
+  removeSideRail(window.ytInitialData);
+};
+
+const mutationObserver = new MutationObserver(updatePage);
 mutationObserver.observe(document, { subtree: true, childList: true });
+
+// Nothing replaces the flags once the page is loaded: stop observing, so that
+// scrolling and navigation cost nothing.
+window.addEventListener("load", () => {
+  updatePage();
+  mutationObserver.disconnect();
+});
+
+// Next videos opened without reloading the page
+window.addEventListener(
+  "yt-page-data-fetched",
+  (event) => removeSideRail(event.detail?.pageData?.response),
+  true
+);
