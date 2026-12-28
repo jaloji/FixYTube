@@ -1,5 +1,11 @@
 ## Changelog
 
+### v2.6.1
+- Fixed: "Hide Side Rail" left no visible description. It is now shown above the recommendations.
+
+### v1.1.1 (revert-ui-changes.user.js)
+- Fixed: the watch page and the description are restored even when the script starts late.
+
 ### v2.6.0
 Update for the YouTube layout of late 2026 (client 2.20261222).
 

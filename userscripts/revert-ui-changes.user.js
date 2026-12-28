@@ -3,7 +3,7 @@
 // @namespace      https://github.com/sapondanaisriwan/AdashimaaTube
 // @match          https://www.youtube.com/*
 // @grant          none
-// @version        1.1.0
+// @version        1.1.1
 // @author         sapondanaisriwan
 // @description    Revert the new ui changes.
 // @license        MIT
@@ -84,6 +84,16 @@ const removeSideRail = (response) => {
   if (watchNext?.fixedSideMenu) delete watchNext.fixedSideMenu;
 };
 
+// Same thing on a page that is already displayed, for when the userscript
+// manager starts this script too late.
+const restoreWatchPage = () => {
+  const watchPage = document.querySelector("ytd-watch-flexy");
+  if (!watchPage) return;
+  if (watchPage.fixedSideMenu) watchPage.fixedSideMenu = undefined;
+  if (watchPage.fixedDefaultPanels) watchPage.fixedDefaultPanels = false;
+  if (watchPage.splitScroll) watchPage.splitScroll = false;
+};
+
 const updatePage = () => {
   updateFlags();
   removeSideRail(window.ytInitialData);
@@ -94,10 +104,15 @@ mutationObserver.observe(document, { subtree: true, childList: true });
 
 // Nothing replaces the flags once the page is loaded: stop observing, so that
 // scrolling and navigation cost nothing.
-window.addEventListener("load", () => {
+const onLoad = () => {
   updatePage();
+  restoreWatchPage();
   mutationObserver.disconnect();
-});
+};
+if (document.readyState === "complete") onLoad();
+else window.addEventListener("load", onLoad);
+
+document.addEventListener("yt-navigate-finish", restoreWatchPage);
 
 // Next videos opened without reloading the page
 window.addEventListener(

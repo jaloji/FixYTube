@@ -6,7 +6,7 @@
 @homepageURL    https://github.com/jaloji/FixYTube
 @supportURL     https://github.com/jaloji/FixYTube/issues
 @updateURL      https://github.com/jaloji/FixYTube/raw/master/AdashimaaTube.user.css
-@version        2.6.0
+@version        2.6.1
 @license        MIT
 @preprocessor   stylus
 
@@ -3206,6 +3206,21 @@
 
             ytd-watch-flexy {
                 --ytd-watch-flexy-fixed-side-menu-width: 0px i;
+            }
+
+            /* With the rail, YouTube removes the description from below the player and
+               keeps it in a closed panel: show that panel above the recommendations,
+               unless another panel is open. The userscript puts it back in its old place. */
+            ytd-watch-flexy[show-fixed-side-menu]:not([fullscreen]):not(:has(#panels > [visibility="ENGAGEMENT_PANEL_VISIBILITY_EXPANDED"])) #panels > [target-id="engagement-panel-structured-description"] {
+                display: flex i;
+                height: auto i;
+                max-height: 50vh i;
+                margin-bottom: 16px;
+
+                #visibility-button,
+                .ytVideoTitleHeaderViewModelHeaderButton {
+                    display: none i;
+                }
             }
         }
     }
