@@ -6,7 +6,7 @@
 @homepageURL    https://github.com/jaloji/FixYTube
 @supportURL     https://github.com/jaloji/FixYTube/issues
 @updateURL      https://github.com/jaloji/FixYTube/raw/master/AdashimaaTube.user.css
-@version        2.6.1
+@version        2.6.2
 @license        MIT
 @preprocessor   stylus
 
@@ -21,7 +21,7 @@
 @var checkbox oldIcons                 "  🧓 Old Icons" 1
 @var checkbox oldSearchBox             "  🔎 Old Search box" 0
 @var checkbox compactSidebar           "  📐 Old Sidebar (small thumbnails)" 1
-@var checkbox hideSideRail             "  ❌ Hide Side Rail (Oct 2026 layout)" 0
+@var checkbox hideSideRail             "  ❌ Hide Side Rail (Oct 2026 layout)" 1
 
 @var select customMoreVideos           "⚒️ Video Appearance" ["Enabled", "Disabled"]
 @var range videoPerRow                 "  ⚙️ Videos Per Rows" [5, 1, 15, 1]
@@ -3198,6 +3198,59 @@
             }
         }
 
+        /* 📝 Description of the October 2026 watch page: with the side rail, YouTube
+           removes it from below the video and keeps it in a closed panel of the right
+           column. Anchor that panel to its old place, between the channel and the
+           comments. Not used when the userscript has removed the rail. */
+        @supports (anchor-name: --fixyt-metadata) {
+            ytd-watch-flexy[show-fixed-side-menu]:not([fullscreen]):has(#panels > [target-id="engagement-panel-structured-description"][visibility="ENGAGEMENT_PANEL_VISIBILITY_HIDDEN"]) {
+                /* With a playlist, a live chat or an open panel, the right column is a fixed
+                   layer: the description is then fixed too, and follows its anchor */
+                &:not([fixed-panel-expanded]) {
+                    #columns {
+                        position: relative;
+                    }
+
+                    #primary,
+                    #secondary {
+                        position: static i;
+                    }
+                }
+
+                &[fixed-panel-expanded] #panels > [target-id="engagement-panel-structured-description"][visibility="ENGAGEMENT_PANEL_VISIBILITY_HIDDEN"] {
+                    position: fixed i;
+                    pointer-events: auto;
+                }
+
+                ytd-watch-metadata.ytd-watch-flexy {
+                    anchor-name: --fixyt-metadata;
+                    margin-bottom: 204px i;
+                }
+
+                #panels > [target-id="engagement-panel-structured-description"][visibility="ENGAGEMENT_PANEL_VISIBILITY_HIDDEN"] {
+                    display: flex i;
+                    position: absolute;
+                    position-anchor: --fixyt-metadata;
+                    top: calc(anchor(bottom) + 12px) i;
+                    left: anchor(left) i;
+                    width: anchor-size(width) i;
+                    height: 168px i;
+                    min-height: 0 i;
+                    max-height: none i;
+                    margin: 0 i;
+                    border: none i;
+
+                    #header,
+                    yt-video-title-header-view-model,
+                    ytd-video-description-header-renderer,
+                    yt-floating-button-view-model,
+                    ytd-video-description-infocards-section-renderer {
+                        display: none i;
+                    }
+                }
+            }
+        }
+
         /* ❌ Side rail of the October 2026 watch page */
         if (hideSideRail) {
             #fixed-side-menu.ytd-watch-flexy {
@@ -3206,21 +3259,6 @@
 
             ytd-watch-flexy {
                 --ytd-watch-flexy-fixed-side-menu-width: 0px i;
-            }
-
-            /* With the rail, YouTube removes the description from below the player and
-               keeps it in a closed panel: show that panel above the recommendations,
-               unless another panel is open. The userscript puts it back in its old place. */
-            ytd-watch-flexy[show-fixed-side-menu]:not([fullscreen]):not(:has(#panels > [visibility="ENGAGEMENT_PANEL_VISIBILITY_EXPANDED"])) #panels > [target-id="engagement-panel-structured-description"] {
-                display: flex i;
-                height: auto i;
-                max-height: 50vh i;
-                margin-bottom: 16px;
-
-                #visibility-button,
-                .ytVideoTitleHeaderViewModelHeaderButton {
-                    display: none i;
-                }
             }
         }
     }

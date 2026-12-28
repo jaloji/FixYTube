@@ -1,5 +1,9 @@
 ## Changelog
 
+### v2.6.2
+- Fixed: the description is back below the video on the October 2026 watch page, even without the userscript (Chrome/Edge 125+, Firefox 147+). Older browsers need the userscript.
+- Changed: "Hide Side Rail" is now on by default.
+
 ### v2.6.1
 - Fixed: "Hide Side Rail" left no visible description. It is now shown above the recommendations.
 

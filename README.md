@@ -135,7 +135,7 @@ https://user-images.githubusercontent.com/64634605/211514908-83d88cf8-3e07-4d34-
 2. Install [revert-ui-changes.user.js](https://github.com/jaloji/FixYTube/raw/master/userscripts/revert-ui-changes.user.js).
 3. Reload YouTube. Done and enjoy :)
 
-The small thumbnails of the old sidebar are now part of the style: see "Old Sidebar (small thumbnails)" in the settings. If you prefer to keep the new watch page, do not install the userscript; "Hide Side Rail" removes only the icon rail. The description is then shown above the recommendations.
+The small thumbnails of the old sidebar are now part of the style: see "Old Sidebar (small thumbnails)" in the settings. If you prefer to keep the new watch page, do not install the userscript: the style then only hides the icon rail and puts the description back below the video.
 
 ![](https://i.imgur.com/7mAbOq3.jpeg)
 
