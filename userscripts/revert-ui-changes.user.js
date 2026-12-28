@@ -3,7 +3,7 @@
 // @namespace      https://github.com/sapondanaisriwan/AdashimaaTube
 // @match          https://www.youtube.com/*
 // @grant          none
-// @version        1.1.1
+// @version        1.2.0
 // @author         sapondanaisriwan
 // @description    Revert the new ui changes.
 // @license        MIT
@@ -70,6 +70,26 @@ const flagsToAssign = {
   kevlar_set_internal_player_size: false,
 };
 
+// Flags of the player, which has its own list written as a query string:
+// flat control bar instead of the floating pills of late 2025.
+const playerFlagsToAssign = {
+  delhi_modern_web_player: "false",
+  delhi_modern_web_player_icons: "false",
+  delhi_modern_web_player_horizontal_volume_controls: "false",
+  delhi_modern_web_player_lhs_volume_controls: "false",
+  delhi_fast_follow_autonav_toggle: "false",
+};
+
+const updatePlayerFlags = () => {
+  const players = window.yt?.config_?.WEB_PLAYER_CONTEXT_CONFIGS;
+  for (const player of Object.values(players || {})) {
+    if (!player?.serializedExperimentFlags?.includes("delhi_modern_web_player=true")) continue;
+    const flags = new URLSearchParams(player.serializedExperimentFlags);
+    for (const [name, value] of Object.entries(playerFlagsToAssign)) flags.set(name, value);
+    player.serializedExperimentFlags = flags.toString();
+  }
+};
+
 // The flags must be set before YouTube's app starts, and YouTube may replace
 // the whole EXPERIMENT_FLAGS object while the page loads.
 const updateFlags = () => {
@@ -96,6 +116,7 @@ const restoreWatchPage = () => {
 
 const updatePage = () => {
   updateFlags();
+  updatePlayerFlags();
   removeSideRail(window.ytInitialData);
 };
 
@@ -120,3 +141,85 @@ window.addEventListener(
   (event) => removeSideRail(event.detail?.pageData?.response),
   true
 );
+
+// "3.3M views • 11 months ago" instead of "3.3M • 11mo ago" on video cards.
+// YouTube keeps the long text for screen readers ("3.3 million views"): the
+// style displays it, and this only shortens its number. English and French.
+const shortNumbers = [
+  [/\s*\bthousand\b/, "K"],
+  [/\s*\bmillion\b(?= (?:views|subscribers|watching))/, "M"],
+  [/\s*\bbillion\b(?= (?:views|subscribers|watching))/, "B"],
+  [/\bmille\b/, "k"],
+  [/\bmillions?\b(?= d)/, "M"],
+  [/\bmilliards?\b(?= d)/, "Md"],
+];
+
+const shortenLabel = (label) =>
+  shortNumbers.reduce((text, [word, letter]) => text.replace(word, letter), label);
+
+const dateFormats = {
+  fr: /^(.* )?il y a (\d+)\s*(a|m\.|sem\.|j|h|min|s)$/,
+  en: /^(.* )?(\d+)\s*(y|mo|w|d|h|min|m|s) ago$/,
+};
+
+const dateUnits = {
+  fr: { a: "year", "m.": "month", "sem.": "week", j: "day", h: "hour", min: "minute", s: "second" },
+  en: { y: "year", mo: "month", w: "week", d: "day", h: "hour", min: "minute", m: "minute", s: "second" },
+};
+
+const expandDate = (text) => {
+  const lang = document.documentElement.lang.slice(0, 2);
+  const match = dateFormats[lang]?.exec(text.trim().replace(/\s+/g, " "));
+  if (!match) return text;
+  return (match[1] || "") + new Intl.RelativeTimeFormat(lang).format(-match[2], dateUnits[lang][match[3]]);
+};
+
+const cardLabels =
+  ".ytContentMetadataViewModelMetadataText[aria-label]";
+const oldCards =
+  "ytd-video-renderer, ytd-rich-grid-media, ytd-grid-video-renderer, ytd-compact-video-renderer, ytd-playlist-video-renderer";
+
+const restoreCardText = () => {
+  for (const item of document.querySelectorAll(cardLabels)) {
+    const label = item.getAttribute("aria-label");
+    const text = shortenLabel(label);
+    if (text !== label) item.setAttribute("aria-label", text);
+  }
+
+  // Search results still use the old cards, which have no such label
+  for (const item of document.querySelectorAll("#metadata-line > .inline-metadata-item")) {
+    const node = item.firstChild;
+    if (!node || node.nodeType !== Node.TEXT_NODE) continue;
+    const views = item.closest(oldCards)?.data?.shortViewCountText;
+    const label = views?.accessibility?.accessibilityData?.label;
+    const text =
+      label && node.nodeValue === views.simpleText
+        ? shortenLabel(label)
+        : expandDate(node.nodeValue);
+    if (text !== node.nodeValue) node.nodeValue = text;
+  }
+};
+
+// At most one pass every 200 ms, and only when the page content changes
+let cardTimer = 0;
+const scheduleCardText = () => {
+  if (cardTimer) return;
+  cardTimer = setTimeout(() => {
+    cardTimer = 0;
+    restoreCardText();
+  }, 200);
+};
+
+const observeCards = () => {
+  const app = document.querySelector("ytd-app") || document.body;
+  new MutationObserver(scheduleCardText).observe(app, {
+    subtree: true,
+    childList: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: ["aria-label"],
+  });
+  scheduleCardText();
+};
+if (document.readyState === "complete") observeCards();
+else window.addEventListener("load", observeCards);

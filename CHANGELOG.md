@@ -1,5 +1,19 @@
 ## Changelog
 
+### v2.7.0
+Compared page by page with YouTube in 2021-2022.
+
+- Changed: the default options now give the 2021-2022 layout. "Old Watchpage", "Old Background", "Old Playlist" and "Old Playlist Overlay" are on. "Old Icons" (the filled icons used before 2021), "Hide Channel Profile" and the search results grid are off. Options you have changed yourself are kept.
+- Added: "Old Channel Header", on by default: small avatar, red Subscribe button on the right, uppercase tabs, full-width banner.
+- Fixed: "Old Playlist" and "Old Background" had no effect on the current pages.
+- Fixed: video cards show the channel, then "1.2K views • 2 days ago", instead of everything on one line.
+- Fixed: the mini-games shelf broke the rows of the home page. It is now hidden.
+- Fixed: views and date are on the same line as the buttons below the video, and Share and Save have their text again.
+
+### v1.2.0 (revert-ui-changes.user.js)
+- Added: the flat player controls, instead of the floating pills.
+- Added: "1.2K views" and "2 days ago" in full on the cards and in search results (English and French).
+
 ### v2.6.2
 - Fixed: the description is back below the video on the October 2026 watch page, even without the userscript (Chrome/Edge 125+, Firefox 147+). Older browsers need the userscript.
 - Changed: "Hide Side Rail" is now on by default.

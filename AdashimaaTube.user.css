@@ -6,7 +6,7 @@
 @homepageURL    https://github.com/jaloji/FixYTube
 @supportURL     https://github.com/jaloji/FixYTube/issues
 @updateURL      https://github.com/jaloji/FixYTube/raw/master/AdashimaaTube.user.css
-@version        2.6.2
+@version        2.7.0
 @license        MIT
 @preprocessor   stylus
 
@@ -14,11 +14,12 @@
 @var range borderRadius                "  ⚙️ Border Radius" [0, 0, 40, 1, 'px']
 @var range buttonRadius                "  ⚙️ Buttons Radius" [2, 0, 18, 1, 'px']
 @var range profileRadius               "  ⚙️ Profiles Radius" [50, 0, 50, 1, '%']
-@var checkbox oldWatchpage             "  📺 Old Watchpage" 0
-@var checkbox oldBackground            "  🖼️ Old Background" 0
-@var checkbox oldPlaylists             "  ▶️ Old Playlist" 0
-@var checkbox playlistOverlay          "  ▶️ Old Playlist Overlay" 0
-@var checkbox oldIcons                 "  🧓 Old Icons" 1
+@var checkbox oldWatchpage             "  📺 Old Watchpage" 1
+@var checkbox oldBackground            "  🖼️ Old Background" 1
+@var checkbox oldPlaylists             "  ▶️ Old Playlist" 1
+@var checkbox playlistOverlay          "  ▶️ Old Playlist Overlay" 1
+@var checkbox oldChannelHeader         "  👤 Old Channel Header" 1
+@var checkbox oldIcons                 "  🧓 Old Icons (before 2021)" 0
 @var checkbox oldSearchBox             "  🔎 Old Search box" 0
 @var checkbox compactSidebar           "  📐 Old Sidebar (small thumbnails)" 1
 @var checkbox hideSideRail             "  ❌ Hide Side Rail (Oct 2026 layout)" 1
@@ -26,13 +27,13 @@
 @var select customMoreVideos           "⚒️ Video Appearance" ["Enabled", "Disabled"]
 @var range videoPerRow                 "  ⚙️ Videos Per Rows" [5, 1, 15, 1]
 @var range shortsPerRow                "  🩳 Shorts Per Row" [12, 1, 12, 1]
-@var checkbox hideProfile              "  🫣 Hide Channel Profile" 1
+@var checkbox hideProfile              "  🫣 Hide Channel Profile" 0
 
 @var select channelPage                "  📺 Channel Page" ["Enabled", "Auto","Disabled"]
 @var checkbox channelSearchResults     "    ↳ Search Result Grid " 1
 @var checkbox channelNoLimitWidth      "    ↳ No Limit Width" 0
 
-@var select searchPage                 "  🔎 Search Page" ["Enabled", "Auto", "Disabled"]
+@var select searchPage                 "  🔎 Search Page Grid" ["Disabled", "Enabled", "Auto"]
 @var checkbox channelGrouping          "    ↳ Channel Grouping" 0
 @var checkbox hideChannel              "    ↳ Hide Channel" 0
 @var checkbox hideRightSidebar         "    ↳ Hide Right Sidebar" 0
@@ -302,7 +303,8 @@
                     #contents.ytd-rich-grid-renderer > ytd-rich-section-renderer {
                         
                         /* Remove game card shelf #118 */
-                        &:has(ytd-rich-item-renderer[is-game-card-shelf]) {
+                        &:has(ytd-rich-item-renderer[is-game-card-shelf]),
+                        &:has(ytd-mini-game-card-view-model) {
                             display: none i;
                         }
                         
@@ -1074,8 +1076,8 @@
         /* ▶️ Old Playlist */
         if (oldPlaylists) {
             /* ----- Playlist ----- */
-            ytd-browse[darker-dark-theme][page-subtype="playlist"],
-            ytd-browse[darker-dark-theme][page-subtype="show"] {
+            ytd-browse[page-subtype="playlist"],
+            ytd-browse[page-subtype="show"] {
                 background: var(--yt-spec-general-background-b) i;
                 \ytd-two-column-browse-results-renderer.ytd-browse,
                 \[background-refresh] {
@@ -1200,7 +1202,7 @@
             yt-live-chat-ticker-renderer {
                 background: var(--yt-spec-brand-background-primary) i;
             }
-            ytd-live-chat-frame[darker-dark-theme] #show-hide-button.ytd-live-chat-frame {
+            ytd-live-chat-frame #show-hide-button.ytd-live-chat-frame {
                 >ytd-button-renderer.ytd-live-chat-frame,
                 >ytd-toggle-button-renderer.ytd-live-chat-frame {
                     background: var(--yt-spec-brand-background-primary) i;
@@ -1218,7 +1220,7 @@
                 background: var(--yt-spec-general-background-a) i;
             }
             
-            ytd-app[darker-dark-theme] {
+            ytd-app {
                 background: var(--yt-spec-general-background-a) i;
             }
 
@@ -1232,7 +1234,7 @@
                 border-bottom: 1px solid var(--yt-spec-10-percent-layer) i;
             }
 
-            ytd-c4-tabbed-header-renderer[darker-dark-theme] {
+            ytd-c4-tabbed-header-renderer {
                 --yt-lightsource-section1-color: var(--yt-spec-general-background-a) i;
             }
 
@@ -1243,7 +1245,7 @@
             }
 
             ytd-feed-filter-chip-bar-renderer[is-dark-theme] #right-arrow.ytd-feed-filter-chip-bar-renderer:before,
-            ytd-feed-filter-chip-bar-renderer[darker-dark-theme][is-dark-theme] #right-arrow.ytd-feed-filter-chip-bar-renderer::before {
+            ytd-feed-filter-chip-bar-renderer[is-dark-theme] #right-arrow.ytd-feed-filter-chip-bar-renderer::before {
                 background: linear-gradient(to left, var(--yt-spec-brand-background-primary) 20%, rgba(33, 33, 33, 0) 80%) i;
             }
 
@@ -1258,21 +1260,21 @@
                 background: linear-gradient(to left, var(--ytd-chip-cloud-background, var(--yt-spec-general-background-a)) 10%, rgba(24, 24, 24, 0) 90%) i;
             }
 
-            yt-chip-cloud-renderer[darker-dark-theme] #left-arrow-button.yt-chip-cloud-renderer,
-            yt-chip-cloud-renderer[darker-dark-theme] #right-arrow-button.yt-chip-cloud-renderer {
+            yt-chip-cloud-renderer #left-arrow-button.yt-chip-cloud-renderer,
+            yt-chip-cloud-renderer #right-arrow-button.yt-chip-cloud-renderer {
                 background: var(--ytd-chip-cloud-background, var(--yt-spec-general-background-a)) i;
             }
 
             /* Left Tap arrow on the watch page */
-            yt-chip-cloud-renderer[darker-dark-theme][is-dark-theme] #left-arrow.yt-chip-cloud-renderer::after {
+            yt-chip-cloud-renderer[is-dark-theme] #left-arrow.yt-chip-cloud-renderer::after {
                 background: linear-gradient(to right, var(--ytd-chip-cloud-background, var(--yt-spec-general-background-a)) 10%, rgba(24, 24, 24, 0) 90%) i;
             }
 
-            yt-chip-cloud-renderer[darker-dark-theme] #left-arrow.yt-chip-cloud-renderer::after {
+            yt-chip-cloud-renderer #left-arrow.yt-chip-cloud-renderer::after {
                 background: linear-gradient(to right, var(--ytd-chip-cloud-background, var(--yt-spec-general-background-a)) 10%, rgba(249, 249, 249, 0) 90%) i;
             }
 
-            yt-chip-cloud-renderer[darker-dark-theme] #right-arrow.yt-chip-cloud-renderer::before {
+            yt-chip-cloud-renderer #right-arrow.yt-chip-cloud-renderer::before {
                 background: linear-gradient(to left, var(--ytd-chip-cloud-background, var(--yt-spec-general-background-a)) 10%, rgba(249, 249, 249, 0) 90%) i;
             }
 
@@ -1911,6 +1913,31 @@
             min-width: unset;
         }
         
+        /* Text next to the Share and Save icons */
+        if (!textBtn) {
+            ytd-watch-metadata #menu yt-button-view-model button.ytSpecButtonShapeNextIconButton {
+                &[aria-label] {
+                    width: auto i;
+                    padding: 0 8px i;
+                }
+
+                &[aria-label]::after {
+                    content: attr(aria-label);
+                    margin-left: 6px;
+                    text-transform: uppercase;
+                    white-space: nowrap;
+                }
+
+                &[aria-label="Save to playlist"]::after {
+                    content: "Save";
+                }
+
+                &[aria-label="Enregistrer dans une playlist"]::after {
+                    content: "Enregistrer";
+                }
+            }
+        }
+
         /* Hide license */
         ytd-watch-metadata ytd-metadata-row-container-renderer {
             display: none;
@@ -1947,7 +1974,7 @@
         }
         
         #info-contents {
-            bottom: 45px;
+            bottom: 48px;
             position: relative;
         }
         
@@ -1962,8 +1989,8 @@
         
         ytd-watch-metadata.ytd-watch-flexy {
             padding-top: 14px;
-            margin-bottom: 0;
-            margin-top: 0;
+            margin-bottom: 0 i;
+            margin-top: 0 i;
         }
 
         .item.ytd-watch-metadata {
@@ -3172,6 +3199,368 @@
         .ytSegmentedLikeDislikeButtonViewModelLightShape,
         .ytSegmentedLikeDislikeButtonViewModelLightShape > div {
             border-radius: buttonRadius i;
+        }
+
+        /* No light edge or gradient on the buttons */
+        yt-light-shape {
+            display: none i;
+        }
+
+        /* 👁️ Video cards: channel on its own line, then "1.2K views • 2 days ago".
+           YouTube now shows "▸ 1.2K  2d" and keeps the full text in aria-label. */
+        yt-lockup-view-model .ytContentMetadataViewModelMetadataRow {
+            &:has(> .ytContentMetadataViewModelLeadingIcon + [aria-label]) {
+                display: flex i;
+                flex-wrap: wrap i;
+                align-items: center;
+
+                > .ytContentMetadataViewModelLeadingIcon {
+                    display: none i;
+                }
+
+                /* Line break between the channel and the views */
+                > .ytContentMetadataViewModelDelimiter:has(+ .ytContentMetadataViewModelLeadingIcon) {
+                    flex: 0 0 100% i;
+                    height: 0 i;
+                    margin: 0 i;
+                    overflow: hidden;
+                }
+
+                > .ytContentMetadataViewModelMetadataText[aria-label] {
+                    font-size: 0 i;
+
+                    &::after {
+                        content: attr(aria-label);
+                        font-size: 1.2rem;
+                    }
+                }
+
+                > [aria-label] + .ytContentMetadataViewModelDelimiter:has(+ [aria-label])::after {
+                    content: "•";
+                    margin: 0 4px;
+                }
+
+                > [aria-label] + .ytContentMetadataViewModelDelimiter:has(+ [aria-label]) {
+                    margin: 0 i;
+                    font-size: 1.2rem;
+                    white-space: normal;
+                }
+            }
+        }
+
+        /* Search results in a list: 360px thumbnails */
+        if (customMoreVideos=="Disabled" || searchPage=="Disabled") {
+            ytd-search {
+                ytd-video-renderer > #dismissible > ytd-thumbnail,
+                .ytLockupViewModelHorizontal .ytLockupViewModelContentImage {
+                    flex: none i;
+                    width: 360px i;
+                    min-width: 0 i;
+                    max-width: 360px i;
+                }
+            }
+        }
+
+        /* Card titles in the grids: 14px, two lines */
+        ytd-rich-item-renderer yt-lockup-view-model {
+            .ytLockupMetadataViewModelTitle {
+                font-size: 1.4rem i;
+                line-height: 2rem i;
+                font-weight: 500 i;
+            }
+
+            .ytContentMetadataViewModelMetadataRow {
+                font-size: 1.2rem i;
+                line-height: 1.8rem i;
+            }
+        }
+
+        [class*="ImageLayoutViewModelHostImageHoverOverlayContainer"] {
+            border-radius: borderRadius i;
+        }
+
+        /* 👤 Channel page: 80px avatar, name and subscribers, red button on the right */
+        if (oldChannelHeader) {
+            ytd-browse[page-subtype="channels"] {
+                #page-header-banner {
+                    padding: 0 i;
+                }
+
+                #page-header {
+                    padding-top: 0 i;
+                }
+
+                yt-page-header-renderer {
+                    padding: 0 i;
+                }
+
+                .ytPageHeaderViewModelHeadline {
+                    position: relative;
+                    align-items: center i;
+                    min-height: 80px;
+                    padding: 16px 0 4px;
+
+                    > yt-decorated-avatar-view-model {
+                        margin: 0 24px 0 0 i;
+
+                        &,
+                        yt-avatar-shape,
+                        .ytSpecAvatarShapeAvatarSizeGiant {
+                            width: 80px i;
+                            height: 80px i;
+                        }
+
+                        .ytSpecAvatarShapeHost,
+                        img {
+                            max-width: 100%;
+                            max-height: 100%;
+                        }
+                    }
+                }
+
+                .ytPageHeaderViewModelTitle {
+                    margin: 0 i;
+                    max-height: none;
+
+                    h1 {
+                        font-family: "Roboto", "Arial", sans-serif i;
+                        font-size: 2.4rem i;
+                        line-height: 3rem i;
+                        font-weight: 400 i;
+
+                        .ytIconWrapperHost {
+                            width: 14px i;
+                            height: 14px i;
+                            color: var(--yt-spec-text-secondary);
+                        }
+                    }
+                }
+
+                .ytPageHeaderViewModelContentMetadata {
+                    margin: 0 i;
+
+                    .ytContentMetadataViewModelMetadataRow:has(> .ytContentMetadataViewModelMetadataText[aria-label]) {
+                        > :not(.ytContentMetadataViewModelMetadataText[aria-label]) {
+                            display: none i;
+                        }
+
+                        > [aria-label] {
+                            margin: 0 i;
+                            font-size: 0 i;
+
+                            > * {
+                                display: none;
+                            }
+
+                            &::after {
+                                content: attr(aria-label);
+                                font-size: 1.4rem;
+                                line-height: 2rem;
+                                color: var(--yt-spec-text-secondary);
+                            }
+                        }
+                    }
+                }
+
+                .ytPageHeaderViewModelDescription {
+                    margin: 0 i;
+                }
+
+                /* The links are still in the panel opened by the description */
+                .ytPageHeaderViewModelAttribution {
+                    display: none i;
+                }
+
+                .ytPageHeaderViewModelHeadlineInfo:has(> yt-flexible-actions-view-model) {
+                    display: grid;
+                    grid-template-columns: minmax(0, 1fr) auto;
+                    column-gap: 24px;
+
+                    > * {
+                        grid-column: 1;
+                    }
+
+                    > yt-flexible-actions-view-model {
+                        grid-column: 2;
+                        grid-row: 1 / span 4;
+                        align-self: center;
+                        margin: 0 i;
+                    }
+                }
+
+                yt-flexible-actions-view-model button {
+                    border-radius: buttonRadius i;
+                    text-transform: uppercase;
+
+                    &.ytSpecButtonShapeNextMono.ytSpecButtonShapeNextFilled {
+                        color: var(--yt-spec-static-brand-white) i;
+                        background: var(--yt-spec-brand-button-background) i;
+                    }
+                }
+
+                #tabs-inner-container,
+                #page-header {
+                    background: var(--yt-spec-general-background-a) i if oldBackground;
+                }
+
+                /* YouTube places this bar for its own tab spacing: underline the tab instead */
+                .tabGroupShapeSlider {
+                    display: none i;
+                }
+
+                yt-tab-shape {
+                    margin: 0 i;
+                    padding: 0 32px i;
+
+                    .ytTabShapeTab {
+                        font-size: 1.4rem;
+                        font-weight: 500;
+                        letter-spacing: .007px;
+                        text-transform: uppercase;
+                    }
+
+                    .ytTabShapeTabBarSelected {
+                        top: auto i;
+                        bottom: 0 i;
+                        height: 3px i;
+                        background: var(--yt-spec-text-secondary) i;
+                    }
+                }
+            }
+        }
+
+        /* ▶️ Playlist page: flat grey panel, numbered list */
+        if (oldPlaylists) {
+            ytd-browse[page-subtype="playlist"] {
+                padding-top: 0 i;
+
+                /* Beside the list; narrow windows use another header, above it */
+                yt-page-header-renderer.page-header-sidebar {
+                    top: var(--ytd-toolbar-height, 56px) i;
+                    height: calc(100vh - var(--ytd-toolbar-height, 56px)) i;
+                }
+
+                yt-page-header-renderer {
+                    margin: 0 i;
+                    padding: 0 i;
+                }
+
+                .ytPageHeaderViewModelBackground {
+                    display: none i;
+                }
+
+                yt-page-header-view-model {
+                    height: 100% i;
+                    border-radius: 0 i;
+                    background: var(--yt-spec-general-background-a) i;
+                    color: var(--yt-spec-text-primary) i;
+
+                    .ytPageHeaderViewModelTitle h1 {
+                        font-family: "Roboto", "Arial", sans-serif i;
+                        font-size: 2.4rem i;
+                        line-height: 3.2rem i;
+                        font-weight: 400 i;
+                        color: var(--yt-spec-text-primary) i;
+                    }
+
+                    .ytContentMetadataViewModelMetadataRow,
+                    .ytContentMetadataViewModelMetadataText,
+                    .ytContentMetadataViewModelDelimiter,
+                    .ytTruncatedTextHost,
+                    .ytTruncatedTextHost * {
+                        color: var(--yt-spec-text-secondary) i;
+                    }
+
+                    .ytContentMetadataViewModelMetadataRow,
+                    .ytTruncatedTextHost {
+                        font-size: 1.4rem i;
+                        line-height: 2rem i;
+                    }
+
+                    .ytAvatarStackViewModelAvatarStackText,
+                    .ytAvatarStackViewModelAvatarStackText * {
+                        color: var(--yt-spec-text-primary) i;
+                    }
+
+                    .ytSpecButtonShapeNextOverlay.ytSpecButtonShapeNextTonal {
+                        color: var(--yt-spec-text-primary) i;
+                        background: t i;
+                    }
+
+                    .ytContentPreviewImageViewModelHost,
+                    .ytThumbnailHoverOverlayViewModelHost {
+                        border-radius: borderRadius i;
+                    }
+
+                    .ytFlexibleActionsViewModelActionRow {
+                        justify-content: flex-start i;
+                    }
+
+                    /* "Play all" at the bottom of the thumbnail */
+                    .ytPageHeaderViewModelContent:has(.ytPageHeaderViewModelHeadlineImageHero) {
+                        position: relative;
+
+                        .ytFlexibleActionsViewModelAction:first-child:has(> button-view-model > a.ytSpecButtonShapeNextFilled) {
+                            position: absolute;
+                            top: 136px;
+                            left: 0;
+                            width: 312px i;
+                            margin: 0 i;
+
+                            a {
+                                width: 100% i;
+                                border-radius: 0 i;
+                                color: var(--yt-spec-static-brand-white) i;
+                                background: rgba(0, 0, 0, .8) i;
+                                font-weight: 400;
+                                text-transform: uppercase;
+                            }
+                        }
+                    }
+                }
+
+                ytd-two-column-browse-results-renderer {
+                    background: var(--yt-spec-general-background-b) i if oldBackground;
+                }
+
+                /* Numbered rows with 120px thumbnails */
+                #primary yt-item-section-renderer {
+                    counter-reset: fixyt-index;
+
+                    #contents > div:has(> yt-lockup-view-model) {
+                        position: relative;
+                        margin: 0 i;
+                        padding: 16px 0;
+                        border-bottom: 1px solid var(--yt-spec-10-percent-layer);
+                        counter-increment: fixyt-index;
+
+                        &::before {
+                            content: counter(fixyt-index);
+                            position: absolute;
+                            top: 42px;
+                            left: -40px;
+                            width: 36px;
+                            text-align: center;
+                            font: 500 1.4rem/1.6rem "Roboto", "Arial", sans-serif;
+                            color: var(--yt-spec-text-secondary);
+                        }
+                    }
+
+                    .ytLockupViewModelHorizontal .ytLockupViewModelContentImage {
+                        flex: none i;
+                        width: 120px i;
+                        max-width: 120px i;
+                        padding-right: 8px i;
+                        box-sizing: content-box;
+                    }
+
+                    .ytLockupMetadataViewModelTitle {
+                        font-size: 1.6rem i;
+                        line-height: 2.2rem i;
+                        font-weight: 500 i;
+                    }
+                }
+            }
         }
 
         /* 📐 Old sidebar: 402px column with 168px thumbnails */
